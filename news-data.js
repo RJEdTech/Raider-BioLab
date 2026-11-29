@@ -8,6 +8,121 @@
    name agencies and programs, never parties; no em dashes. */
 window.RAIDER_NEWS = [
  {
+  "id": "lichen-gene-drought-cereals-2026",
+  "week": "2026-11-29",
+  "date": "2026-11-25",
+  "title": "A gene from a desert lichen helped wheat, rice and maize yield more in drought",
+  "summary": "Researchers in China moved a gene from a lichen-forming fungus that survives extreme drying into wheat, rice and maize. In three seasons of field trials under rain shelters, the engineered wheat yielded up to about a third more grain when water was short. The study was reported in <i>Nature</i> in late November.",
+  "numbers": [
+   "The gene, EpTFIIA&gamma;, comes from <i>Endocarpon pusillum</i>, a lichen-forming fungus; the team was led by Northwest A&amp;F University with the Institute of Microbiology of the Chinese Academy of Sciences (<a href=\"https://newzino.com/story/an-extremophile-transgene-improves-drought-resistance-and-yield-in-cereal-73dc12\" target=\"_blank\" rel=\"noopener\">Newzino, reporting the Nature paper, Nov 27, 2026</a>; paper: <a href=\"https://www.nature.com/articles/s41586-026-11151-w\" target=\"_blank\" rel=\"noopener\">Nature, Nov 2026</a>).",
+   "Wheat field trials ran for three seasons, 2023 to 2025, at Yangling, Shaanxi, under rain shelters, with five wheat varieties each compared with its own unmodified version (<a href=\"https://newzino.com/story/an-extremophile-transgene-improves-drought-resistance-and-yield-in-cereal-73dc12\" target=\"_blank\" rel=\"noopener\">Newzino, reporting the Nature paper, Nov 27, 2026</a>).",
+   "Under water limitation, wheat yield per plot was 19.4% to 32.8% higher; with full irrigation it was 7.9% to 13.5% higher (<a href=\"https://newzino.com/story/an-extremophile-transgene-improves-drought-resistance-and-yield-in-cereal-73dc12\" target=\"_blank\" rel=\"noopener\">Newzino, reporting the Nature paper, Nov 27, 2026</a>).",
+   "Maize yield per plant rose by up to 42.4% under water limitation at one site (Changji, Xinjiang); rice rose by up to 24.1% per plant under water deficit (<a href=\"https://newzino.com/story/an-extremophile-transgene-improves-drought-resistance-and-yield-in-cereal-73dc12\" target=\"_blank\" rel=\"noopener\">Newzino, reporting the Nature paper, Nov 27, 2026</a>).",
+   "The study reports no independent replication yet, and transgenic wheat is not approved for sale in China (<a href=\"https://newzino.com/story/an-extremophile-transgene-improves-drought-resistance-and-yield-in-cereal-73dc12\" target=\"_blank\" rel=\"noopener\">Newzino, reporting the Nature paper, Nov 27, 2026</a>).",
+   "News coverage dates the <i>Nature</i> paper to November 25 and says more research is needed on environmental impact, food safety and different soils (<a href=\"https://barlekhatoday.com/en/news/bn-20261129-15862\" target=\"_blank\" rel=\"noopener\">Barlekha Today, Nov 29, 2026</a>)."
+  ],
+  "concept": {
+   "title": "Transcription factors: the volume knobs on genes",
+   "html": "A cell does not use all its genes all the time. Before a gene is read, a team of proteins called <b>transcription factors</b> gathers at its start and helps RNA polymerase begin making messenger RNA. Change those factors and you change <b>which genes are turned up and by how much</b>. TFIIA is one of the general factors in that start-up team. Lichens can dry out almost completely and revive, so their versions of these proteins may help switch on stress-protection genes quickly. A <b>transgenic</b> plant carries a gene from another species. The fair test is the one used here: compare each engineered variety with its own unmodified parent, in the same field, in the same season, so the only difference is the gene."
+  },
+  "hook": {
+   "prompt": "Made-up teaching farm: in a dry year, ordinary wheat yields 5.00 tonnes per hectare.",
+   "parts": [
+    {
+     "label": "(a) At the best reported gain under drought (+32.8%), what would the engineered wheat yield?",
+     "answer": 6.64,
+     "tol": 0.01,
+     "unit": "t/ha"
+    },
+    {
+     "label": "(b) At the smallest reported gain (+19.4%), how many extra tonnes would a 100-hectare farm harvest?",
+     "answer": 97,
+     "tol": 0.5,
+     "unit": "tonnes"
+    },
+    {
+     "label": "(c) The gain under drought (best 32.8%) is how many times the best gain with full water (13.5%)? Round to two decimals.",
+     "answer": 2.43,
+     "tol": 0.01,
+     "unit": "times"
+    }
+   ],
+   "worked": "(a) 5.00 &times; 1.328 = <b>6.64 t/ha</b>. (b) Extra per hectare: 5.00 &times; 0.194 = 0.97 t. On 100 ha: <b>97 tonnes</b>. (c) 32.8 &divide; 13.5 = <b>2.43 times</b>. The gene helps most when water is short, which is what you would expect from a drought-tolerance gene, and it did not cost yield in wet conditions."
+  },
+  "hides": "These are percentages per plot or per plant, not national harvests. Rain shelters let scientists control water, but real farms face pests, heat, other soils and other climates. One research team ran the trials, and no one else has repeated them yet. The full paper was not read, so details such as plot sizes, water-use efficiency and survival rates are not given here. Engineered crops also need safety and environmental review before farmers can plant them.",
+  "evidence": "Moderate: a peer-reviewed paper in <i>Nature</i> with multi-year field trials, but read only through news summaries (the journal page would not open), and not yet replicated. The exact publication date is from news coverage.",
+  "investigate": "Open the USDA's Crop Production report or FAOSTAT and find the average wheat yield (tonnes per hectare) for the United States and for China. How would a 19% gain change each?",
+  "related": [
+   {
+    "href": "index.html#gmotrial",
+    "label": "GMO field trial: does the new seed really yield more?"
+   },
+   {
+    "href": "index.html#expression",
+    "label": "From DNA to protein: transcription and translation"
+   },
+   {
+    "href": "index.html#transpiration",
+    "label": "Transpiration: wind, humidity and light"
+   }
+  ]
+ },
+ {
+  "id": "hainan-gibbon-rebound-2026",
+  "week": "2026-11-29",
+  "date": "2026-11-26",
+  "title": "The world's rarest ape climbs from fewer than 10 to 44",
+  "summary": "The Hainan gibbon, found only on China's Hainan Island, has grown from fewer than 10 animals to 44, scientists reported at a rainforest conference that ended November 22. A national park, replanted forest and rope bridges across landslide gaps helped.",
+  "numbers": [
+   "The Hainan gibbon population has rebounded from fewer than 10 to 44, as presented by Chinese Academy of Sciences academician Wei Fuwen at the Tropical Rainforest Ecological Partnership Conference in Haikou, Nov 18 to 22, 2026 (<a href=\"https://thestandard.com.hk/china/article/349746/Hainan-gibbons-rebound-to-44-with-Hong-Kongs-help\" target=\"_blank\" rel=\"noopener\">The Standard (Hong Kong), Nov 26, 2026</a>).",
+   "The report calls it the only gibbon species in the world with steady population growth (<a href=\"https://thestandard.com.hk/china/article/349746/Hainan-gibbons-rebound-to-44-with-Hong-Kongs-help\" target=\"_blank\" rel=\"noopener\">The Standard (Hong Kong), Nov 26, 2026</a>).",
+   "From the 1950s to the 1970s, Hainan's natural tropical forest shrank by more than 12 million mu, about 800,000 hectares (<a href=\"https://thestandard.com.hk/china/article/349746/Hainan-gibbons-rebound-to-44-with-Hong-Kongs-help\" target=\"_blank\" rel=\"noopener\">The Standard (Hong Kong), Nov 26, 2026</a>).",
+   "Hainan Tropical Rainforest National Park was created in 2021, bringing more than 20 reserves and forest parks under one management (<a href=\"https://thestandard.com.hk/china/article/349746/Hainan-gibbons-rebound-to-44-with-Hong-Kongs-help\" target=\"_blank\" rel=\"noopener\">The Standard (Hong Kong), Nov 26, 2026</a>).",
+   "Since 2015, Hainan forestry authorities and Hong Kong's Kadoorie Conservation China have planted about 1,200 saplings on landslide sites and strung rope bridges across valleys at Bawangling; monitoring shows gibbons using the bridges more and more (<a href=\"https://thestandard.com.hk/china/article/349746/Hainan-gibbons-rebound-to-44-with-Hong-Kongs-help\" target=\"_blank\" rel=\"noopener\">The Standard (Hong Kong), Nov 26, 2026</a>)."
+  ],
+  "concept": {
+   "title": "Small populations, habitat corridors and growth",
+   "html": "Gibbons live in trees and almost never come to the ground, so a landslide or a road that breaks the canopy splits a population. Rope bridges and replanted saplings act as <b>corridors</b> that reconnect the forest, so young gibbons can find mates and new territory. A tiny population faces extra risks: random bad luck in births and deaths, and <b>inbreeding</b>, since every animal is related. Once threats ease, a population can grow roughly <b>exponentially</b> at first, N = N<sub>0</sub>(1 + r)<sup>t</sup>, then level off as it nears the forest's <b>carrying capacity</b>. Gibbons breed slowly, so growth is slow even when things go well."
+  },
+  "hook": {
+   "prompt": "Use the reported numbers. For part (b), assume (as a teaching number) that the population grows a steady 5% per year from 44.",
+   "parts": [
+    {
+     "label": "(a) Growing from 10 to 44 is a growth factor of how much? (Since the low was below 10, the real factor is at least this.)",
+     "answer": 4.4,
+     "tol": 0.01,
+     "unit": "times"
+    },
+    {
+     "label": "(b) At 5% a year, about how many years until there are 100 gibbons? Use t = ln(100/44) &divide; ln(1.05).",
+     "answer": 16.8,
+     "tol": 0.2,
+     "unit": "years"
+    },
+    {
+     "label": "(c) The lost forest was about 800,000 hectares. How many square kilometers is that? (1 km&sup2; = 100 ha.)",
+     "answer": 8000,
+     "tol": 1,
+     "unit": "km&sup2;"
+    }
+   ],
+   "worked": "(a) 44 &divide; 10 = <b>4.4 times</b>. (b) ln(100/44) = ln(2.273) = 0.821; ln(1.05) = 0.0488; 0.821 &divide; 0.0488 = <b>16.8 years</b>. Even at a steady 5% a year, it would take most of a generation to reach 100. (c) 800,000 &divide; 100 = <b>8,000 km&sup2;</b>. That lost forest, not the gibbons themselves, is what set the limit, which is why replanting and corridors matter."
+  },
+  "hides": "The article does not say what year the population was below 10, how the gibbons were counted, or how many family groups there are now. With only 44 animals, one bad storm, disease or a run of unlucky births can undo years of growth, and the population carries little genetic variety. The 5% yearly rate in the hook is an assumption for practice, not a measured rate.",
+  "evidence": "Moderate: a count presented by a leading scientist at a conference and reported by one newspaper; the survey method and underlying report were not read.",
+  "investigate": "Look up the Hainan gibbon on the IUCN Red List (iucnredlist.org). What is its category, what population trend is listed, and what threats are named?",
+  "related": [
+   {
+    "href": "index.html#popgrowth",
+    "label": "Population growth: deer on an island"
+   },
+   {
+    "href": "index.html#biodiversity",
+    "label": "Biodiversity sampling: the hula hoop lab"
+   }
+  ]
+ },
+ {
   "id": "who-tb-report-2026",
   "week": "2026-11-22",
   "date": "2026-11-12",
