@@ -4514,6 +4514,7 @@ return {energy:{
     honors:['Why only about 10% passes up each level','Why top predators are rare and need the most space','Biomagnification: why mercury builds up in big fish','Trophic cascades: how sea otters protect a kelp forest'],
     ap:['The 10% rule and trophic efficiency','GPP, plant respiration and NPP','Biomagnification','Keystone species and trophic cascades']},
   matters:'The 10% rule explains why a field feeds more people as grain than as beef, why Colorado posts mercury advisories for big reservoir fish, and why losing one predator can wreck a whole ecosystem.',
+  look:'Watch the lake: yellow sunlight packets feed the green algae (phytoplankton) at the bottom. Each bar is the energy one level gets in a year: 10,000 kcal for the algae, only 10 kcal for the pike at the top.',
   startKey:'start',startRun:true,
   steps:[
     {key:'sun',title:'Energy starts as sunlight',fresh:true,speed:1,focus:[0,0,800,450],
