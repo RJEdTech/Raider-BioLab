@@ -36,6 +36,7 @@ H.yeast={
  lactose:{ask:'Why does the lactose balloon stay flat?',another:'Yeast can only use sugars they can break apart. Lactose needs a tool (lactase) they don’t have.',start:'Compare balloon 3 with balloon 1.'},
  lactase:{ask:'What changes when lactase is added?',another:'Give the yeast the missing tool and the locked sugar opens: lactase splits lactose, and the yeast can use the glucose half.',start:'Compare balloon 4 with balloon 3. They have the same sugar.'},
  water:{ask:'What is the water-only flask for?',another:'It is the “nothing changed” flask. If its balloon filled, the gas would not be coming from the sugar.',start:'Look at balloon 5. Did it change?'},
+ who:{ask:'How is the yeast tank like flask 4?',another:'In both, yeast get something they were missing. Flask 4 got the enzyme itself. The tank’s yeast got the gene, the instructions to build a protein, so they build insulin.',start:'Find the purple in each picture: the lactase in the flask and the gene ring in the yeast cell.'},
  warm:{ask:'Why does warming speed it up?',another:'Enzymes are like workers who move faster when warm, until it gets so hot they can’t work at all.',start:'Watch the banner for the temperature change, then the glucose balloon.'}};
 H.water={
  start:{ask:'Nothing to answer yet: you’ll heat ice into steam.',start:'Press Next and watch the thermometer.'},

@@ -1377,6 +1377,44 @@ sav: {
 function ceCard(ctx,k,x,y,w,L,o){o=o||{};const pad=10*k;let h=pad;const rows=L.map(r=>{const t=Array.isArray(r)?[r[0],r[1]||{}]:[r,{}];const sz=(t[1].s||13)*Math.min(k,1.35);h+=sz*1.35;return [t[0],t[1],sz];});h+=pad*0.6+(o.extra||0)*Math.min(k,1.3);
   ctx.save();H.rr(ctx,x,y,w,h,9);ctx.fillStyle=PAL['cv-sol'];ctx.globalAlpha=0.97;ctx.fill();ctx.globalAlpha=1;ctx.lineWidth=o.hi===false?1.2:2.5;ctx.strokeStyle=o.hi===false?PAL['cv-soft']:'#c8102e';ctx.stroke();
   let yy=y+pad;rows.forEach(([s,op,sz])=>{yy+=sz*1.1;H.txt(ctx,s,x+pad,yy,{s:sz,w:op.w||600,c:op.c||PAL['cv-ink']});yy+=sz*0.25;});ctx.restore();return h;}
+/* Yeast "Who is doing this" picture (Nov 30, 2026): flask 4 = a yeast tank making insulin.
+   Same purple for the thing yeast were missing: the lactase in flask 4, the human gene in the tank's yeast. */
+function yeastWho(ctx,k,tau){const P='#8a4fc8',INK=PAL['cv-ink'],SOFT=PAL['cv-soft'];const t=tau||0;
+  ctx.save();ctx.fillStyle=PAL['cv-sol'];ctx.globalAlpha=1;H.rr(ctx,8,6,784,438,12);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='#c8102e';ctx.lineWidth=2.5;H.rr(ctx,8,6,784,438,12);ctx.stroke();
+  H.txt(ctx,'Who is doing this: yeast that make medicine',24,34,{s:16*Math.min(k,1.3),w:800,c:INK});
+  // --- left: flask 4 from the lab ---
+  const fx=130,ft=190,fb=360;ctx.fillStyle='rgba(214,170,90,.55)';ctx.beginPath();ctx.moveTo(fx-16,ft);ctx.lineTo(fx-16,ft+48);ctx.lineTo(fx-52,fb);ctx.lineTo(fx+52,fb);ctx.lineTo(fx+16,ft+48);ctx.lineTo(fx+16,ft);ctx.closePath();
+  ctx.save();ctx.clip();ctx.fillRect(fx-60,ft+72,120,fb-ft);ctx.restore();ctx.strokeStyle=PAL['cv-glass'];ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(fx-16,ft);ctx.lineTo(fx-16,ft+48);ctx.lineTo(fx-52,fb);ctx.lineTo(fx+52,fb);ctx.lineTo(fx+16,ft+48);ctx.lineTo(fx+16,ft);ctx.stroke();
+  const br=36+3*Math.sin(t*1.6);ctx.fillStyle=P;ctx.fillRect(fx-8,ft-6,16,10);ctx.beginPath();ctx.ellipse(fx,ft-br+4,br*0.9,br,0,0,6.29);ctx.fill();ctx.fillStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.ellipse(fx-br*0.35,ft-br*0.7,br*0.16,br*0.26,-0.5,0,6.29);ctx.fill();
+  // the lactase (purple scissors-shaped enzyme blobs) cutting lactose in the flask
+  for(let i=0;i<5;i++){const a=t*0.8+i*1.3,x=fx-30+((i*23+t*14)%60),y=fb-18-(i%3)*16;ctx.fillStyle=P;ctx.beginPath();ctx.arc(x,y,4.5,0.5,5.8);ctx.lineTo(x,y);ctx.fill();}
+  H.txt(ctx,'Flask 4',fx,fb+24,{s:13*Math.min(k,1.3),w:700,a:'center',c:INK});H.txt(ctx,'you gave yeast the',fx,fb+42,{s:12*Math.min(k,1.3),a:'center',c:SOFT});H.txt(ctx,'enzyme they lacked',fx,fb+58,{s:12*Math.min(k,1.3),a:'center',c:P,w:700});
+  // --- equals ---
+  H.txt(ctx,'=',262,250,{s:46,w:800,a:'center',c:SOFT});
+  // --- right: a stainless fermenter ---
+  const tx=330,tw=150,tt=112,tb=362;const g=ctx.createLinearGradient(tx,0,tx+tw,0);g.addColorStop(0,'#8e979e');g.addColorStop(0.35,'#e9edf0');g.addColorStop(0.7,'#b9c1c7');g.addColorStop(1,'#7c858c');
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(tx,tt+24);ctx.quadraticCurveTo(tx+tw/2,tt-18,tx+tw,tt+24);ctx.lineTo(tx+tw,tb-20);ctx.quadraticCurveTo(tx+tw/2,tb+16,tx,tb-20);ctx.closePath();ctx.fill();ctx.strokeStyle='#5e676e';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#6b747b';ctx.fillRect(tx+tw/2-14,tt-30,28,16);ctx.fillRect(tx+tw/2-3,tt-14,6,12);// stirrer motor
+  ctx.strokeStyle='#6b747b';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(tx+tw,tb-60);ctx.lineTo(tx+tw+26,tb-60);ctx.lineTo(tx+tw+26,tb+4);ctx.stroke();// outlet pipe
+  ctx.fillStyle='#4e575e';[[tx+18,tb-6],[tx+tw-18,tb-6]].forEach(([x,y])=>ctx.fillRect(x-4,y,8,30));// legs
+  // sight glass with the brew and cells
+  const sx=tx+tw/2,sy=tt+120,sr=32;ctx.fillStyle='#3a3f44';ctx.beginPath();ctx.arc(sx,sy,sr+5,0,6.29);ctx.fill();ctx.fillStyle='rgba(220,190,120,.95)';ctx.beginPath();ctx.arc(sx,sy,sr,0,6.29);ctx.fill();
+  ctx.save();ctx.beginPath();ctx.arc(sx,sy,sr,0,6.29);ctx.clip();for(let i=0;i<14;i++){const a=i*2.4+t*0.5,r=(i%4)*8+4;ctx.fillStyle='#f3ead2';ctx.strokeStyle='#a48a55';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(sx+Math.cos(a)*r,sy+Math.sin(a)*r,4.5,3.5,a,0,6.29);ctx.fill();ctx.stroke();}ctx.restore();
+  // dashed callout to the close-up
+  const cx=640,cy=200,cr=104;ctx.setLineDash([6,5]);ctx.strokeStyle=SOFT;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(sx+sr+4,sy-14);ctx.lineTo(cx-cr+6,cy-40);ctx.moveTo(sx+sr+4,sy+14);ctx.lineTo(cx-cr+10,cy+56);ctx.stroke();ctx.beginPath();ctx.arc(cx,cy,cr,0,6.29);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='rgba(240,232,210,.6)';ctx.beginPath();ctx.arc(cx,cy,cr-2,0,6.29);ctx.fill();
+  // one yeast cell (oval, with a bud), nucleus, and the added human gene as a purple DNA ring
+  const ycx=cx-14,ycy=cy+6;ctx.fillStyle='#f6eedb';ctx.strokeStyle='#9c8350';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(ycx,ycy,56,44,-0.2,0,6.29);ctx.fill();ctx.stroke();ctx.beginPath();ctx.ellipse(ycx+52,ycy-34,17,14,-0.6,0,6.29);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#d9c9a3';ctx.strokeStyle='#8c7547';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(ycx-18,ycy+6,17,14,0,0,6.29);ctx.fill();ctx.stroke();
+  const gx=ycx+18,gy=ycy+10;ctx.strokeStyle=P;ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(gx,gy,13,0,6.29);ctx.stroke();ctx.strokeStyle='rgba(138,79,200,.5)';ctx.lineWidth=1.5;for(let i=0;i<12;i++){const a=i*0.52;ctx.beginPath();ctx.moveTo(gx+Math.cos(a)*9,gy+Math.sin(a)*9);ctx.lineTo(gx+Math.cos(a)*17,gy+Math.sin(a)*17);ctx.stroke();}
+  H.txt(ctx,'human gene',gx,gy+32,{s:11.5*Math.min(k,1.3),w:700,a:'center',c:P});
+  // insulin (two short chains joined) leaving the cell and collecting in a vial
+  const vx=740,vy=330;for(let i=0;i<4;i++){const u=((t*0.35+i/4)%1),x0=gx+14,y0=gy-6,x=x0+(vx-x0)*u,y=y0+(vy-30-y0)*u-Math.sin(u*Math.PI)*30;if(u<0.04)continue;
+    ctx.strokeStyle='#1b7a3a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-7,y-3);ctx.lineTo(x+7,y-3);ctx.moveTo(x-9,y+3);ctx.lineTo(x+9,y+3);ctx.stroke();ctx.strokeStyle='#d4a21a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-3,y-3);ctx.lineTo(x-3,y+3);ctx.moveTo(x+3,y-3);ctx.lineTo(x+3,y+3);ctx.stroke();}
+  ctx.fillStyle='rgba(225,240,250,.9)';ctx.strokeStyle='#7d8c96';ctx.lineWidth=2;H.rr(ctx,vx-18,vy-34,36,58,5);ctx.fill();ctx.stroke();ctx.fillStyle='#d9d9d9';ctx.fillRect(vx-14,vy-44,28,11);ctx.fillStyle='rgba(27,122,58,.25)';ctx.fillRect(vx-16,vy-4,32,26);
+  H.txt(ctx,'insulin',vx,vy+44,{s:12.5*Math.min(k,1.3),w:700,a:'center',c:'#1b7a3a'});
+  H.txt(ctx,'A yeast tank',tx+tw/2,tb+42,{s:13*Math.min(k,1.3),w:700,a:'center',c:INK});H.txt(ctx,'yeast given a missing gene',tx+tw/2,tb+58,{s:12*Math.min(k,1.3),a:'center',c:P,w:700});
+  ctx.restore();}
 /* two or three labelled bars inside a card area */
 function ceBars(ctx,k,x,y,w,B,max){const bh=14*Math.min(k,1.3),gap=10*Math.min(k,1.3);B.forEach((b,i)=>{const yy=y+i*(bh+gap),lw=Math.min(150,w*0.42);H.txt(ctx,b[0],x,yy+bh*0.8,{s:12*Math.min(k,1.3),w:600});
   ctx.save();ctx.fillStyle=PAL['line'];ctx.fillRect(x+lw,yy,w-lw-50,bh);ctx.fillStyle=b[2];ctx.fillRect(x+lw,yy,Math.max(0,(w-lw-50)*clamp(b[1]/max,0,1)),bh);ctx.restore();
@@ -1674,7 +1712,7 @@ glycolysis: {
 yeast: {
   simple: true,
   intro: { bio: 'You’ll run a class lab on screen: five flasks of yeast, and a balloon on each to catch the gas. You’ll find out which sugars yeast can use.' },
-  goals: { bio: ['Which sugars yeast can ferment, and which they can’t', 'What the water-only flask is for', 'How warming changes the rate, and why too hot stops it'] },
+  goals: { bio: ['Which sugars yeast can ferment, and which they can’t', 'How people give yeast a missing gene to make medicine', 'What the water-only flask is for', 'How warming changes the rate, and why too hot stops it'] },
   matters: 'This is how bread rises, and it is the same reason some people can’t digest milk: no lactase, no way to use lactose.',
   question: 'Five flasks hold the same yeast but different sugars. Which balloons will fill, and which will stay flat?',
   startKey: 'flasks', startRun: true, startSpeed: 2,
@@ -1702,7 +1740,11 @@ yeast: {
     { key: 'warm', cause: { from: { temp: 20 } }, title: 'Warmer is faster', set: { temp: 37 }, fresh: true, speed: 2, focus: [14,60,150,400],
       see: 'The water bath warms from 20 to 37 °C. The glucose balloon grows faster.',
       why: 'Fermentation runs on enzymes, and warm enzymes work faster. Above about 45 °C they lose their shape, and the yeast stop.',
-      overlay(sim,ctx,LH,k){ceCard(ctx,k,20,48,372,[['CO₂ in each balloon (mL)',{s:14,w:800}],['Glucose '+Math.round(phM(sim,'b_glu'))+'   Sucrose '+Math.round(phM(sim,'b_suc'))+'   Lactose '+Math.round(phM(sim,'b_lac')),{w:700}],['Lactose + lactase '+Math.round(phM(sim,'b_lacz'))+'   Water '+Math.round(phM(sim,'b_none')),{w:700}]]);} }
+      overlay(sim,ctx,LH,k){ceCard(ctx,k,20,48,372,[['CO₂ in each balloon (mL)',{s:14,w:800}],['Glucose '+Math.round(phM(sim,'b_glu'))+'   Sucrose '+Math.round(phM(sim,'b_suc'))+'   Lactose '+Math.round(phM(sim,'b_lac')),{w:700}],['Lactose + lactase '+Math.round(phM(sim,'b_lacz'))+'   Water '+Math.round(phM(sim,'b_none')),{w:700}]]);} },
+    { key: 'who', title: 'Who is doing this: yeast that make medicine', set: { temp: 30 }, speed: 1, focus: [0,0,800,450],
+      see: 'Flask 4 got the enzyme its yeast were missing. In a factory tank, yeast get a missing human gene instead, and they make insulin.',
+      why: 'Yeast build proteins from the genes they carry, the same way they build their own enzymes. Give them the human insulin gene and they build insulin. About half of the world’s insulin is made in baker’s yeast, and the first vaccine ever made this way (1986) protects babies from hepatitis B.',
+      overlay(sim,ctx,LH,k,tau){yeastWho(ctx,k,tau);} }
   ],
   useIt: [
     { do: 'Let bread dough rise covered, somewhere warm but not hot.',
@@ -1714,6 +1756,25 @@ yeast: {
     { title: 'the yeast balloon (30 minutes)',
       steps: ['Pour 1 cup of warm tap water (comfortable to touch, not hot) into each of two empty plastic bottles.', 'Add a packet of dry yeast to each. Add 2 tablespoons of sugar to one bottle only.', 'Stretch a balloon over each opening. Set both somewhere warm.', 'Check every 10 minutes.'],
       look: 'Only the bottle with sugar inflates its balloon. The bottle without sugar is your control.' }
+  ],
+  /* How people use this to make the world better (Nov 30, 2026). Every figure checked against the source named. */
+  world: [
+    { who: 'Insulin for people with diabetes',
+      what: 'Baker’s yeast given the human insulin gene make insulin in steel tanks. The world needs more than 40 tons of insulin a year, and about half of it is made this way.',
+      hard: 'Yeast would not release human insulin as it is. Chemists designed a starting version with removable parts that the yeast do release, then trim it into insulin.',
+      src: 'Kjeldsen et al., Novo Nordisk, review of insulin made in yeast (2023)' },
+    { who: 'The hepatitis B vaccine',
+      what: 'In 1986 it became the first vaccine made this way: yeast given one gene from the virus make its outer protein, which trains the body without any virus present. Children under 5 with lifelong hepatitis B fell from about 5% before the vaccine to under 1% by 2019.',
+      hard: 'In Africa, few babies get the first dose within a day of birth, when it protects best.',
+      src: 'Merck/US license, July 23, 1986 (PubMed 2437037); WHO hepatitis B fact sheet' },
+    { who: 'Milk for people who lose their lactase',
+      what: 'About 2 in 3 people worldwide digest lactose poorly as adults. The lactase in lactose-free milk is made by a different yeast, the dairy yeast Kluyveromyces lactis, which does make the enzyme baker’s yeast lack.',
+      src: 'NIDDK, lactose intolerance facts; US FDA 21 CFR 184.1388' }
+  ],
+  worldLinks: [
+    { t: 'WHO: hepatitis B fact sheet', u: 'https://www.who.int/news-room/fact-sheets/detail/hepatitis-b', d: 'How far the vaccine has come, and where babies still miss it.' },
+    { t: 'Nature milestone: the first vaccine made in yeast', u: 'https://www.nature.com/articles/d42859-020-00016-5.pdf', d: 'How scientists got yeast to build a virus protein that trains the body, with no virus at all.' },
+    { t: 'NIDDK: lactose intolerance', u: 'https://www.niddk.nih.gov/health-information/digestive-diseases/lactose-intolerance/definition-facts', d: 'Why most adults in the world make less lactase.' }
   ]
 },
 
@@ -1847,7 +1908,7 @@ chloroplast:{questions:[
     choices:['Each one’s products are the other’s reactants','Both make oxygen from glucose and water','Both happen only in plant cells, in daylight','Respiration makes the light that photosynthesis uses'],correct:0,
     steps:['Photosynthesis turns CO₂ and water into glucose and O₂.','Respiration turns glucose and O₂ back into CO₂ and water, releasing energy as ATP.','Plants do both. Animals do only respiration.']}
   ]},
-yeast:{core:['gas','control','lactose','lactase','warm'],questions:[
+yeast:{core:['gas','control','lactose','lactase','warm','hepb'],questions:[
   {id:'gas',kind:'test',lvl:'bio',q:'What gas fills the balloons in the yeast lab, and where does it come from?',choices:['Oxygen, released as the yeast breathe out','CO₂, made as the yeast break down the sugar','Water vapor, rising off the warm water bath','Air, pushed out as the sugar dissolves'],correct:1,
     steps:['With no oxygen in a sealed flask, yeast ferment the sugar.','Fermentation in yeast turns sugar into ethanol and CO₂.','The CO₂ is a gas, so it collects in the balloon.']},
   {id:'control',kind:'test',lvl:'bio',q:'Why does the lab include a flask with yeast and water but no sugar?',choices:['To keep extra yeast ready in case another flask fails','To show that the gas comes from the sugar, not the yeast or water','To cool the other flasks so they stay the same temperature','To give the yeast a place to grow before the lab begins'],correct:1,
@@ -1857,7 +1918,9 @@ yeast:{core:['gas','control','lactose','lactase','warm'],questions:[
   {id:'lactase',kind:'test',lvl:'bio',q:'Flask 4 has the same lactose as flask 3, plus lactase. Its balloon fills, but a little less than the glucose balloon. Why?',choices:['Lactase is a sugar too, so the yeast ferment it along with the lactose','Lactase kills some of the yeast, so fewer are left to make CO₂','Lactase splits lactose into glucose and galactose, which yeast can use','Lactase turns the yeast’s fermentation into aerobic respiration'],correct:2,
     steps:['Lactase is an enzyme. It cuts the bond holding lactose’s two sugars together, using one water.','That frees glucose, which yeast ferment right away, so CO₂ fills the balloon.','The lactase has to split the lactose first, so this balloon starts later. The other half is galactose, which yeast need hours to start using.']},
   {id:'warm',kind:'test',lvl:'bio',q:'The lab is run at 20 °C and again at 37 °C. After 20 minutes, which glucose balloon is bigger, and why?',choices:['The 20 °C one, because cold water holds more gas','The 37 °C one, because warm enzymes work faster','They match, because both have the same sugar','The 20 °C one, because heat kills the yeast'],correct:1,
-    steps:['Fermentation is run by enzymes.','Warming speeds enzymes up, about twice as fast for every 10 °C.','So the 37 °C flask makes CO₂ faster, until about 45 °C, where the enzymes start to lose their shape.']}
+    steps:['Fermentation is run by enzymes.','Warming speeds enzymes up, about twice as fast for every 10 °C.','So the 37 °C flask makes CO₂ faster, until about 45 °C, where the enzymes start to lose their shape.']},
+  {id:'hepb',kind:'real',lvl:'bio',q:'Before the yeast-made hepatitis B vaccine, about 5% of children under 5 had lifelong hepatitis B. By 2019 it was about 1%. In a town of 2,000 young children, about how many fewer children have it now?',num:{ans:80,tol:2,unit:'children'},
+    steps:['Before: 5% of 2,000 = 0.05 × 2,000 = 100 children.','Now: 1% of 2,000 = 0.01 × 2,000 = 20 children.','100 − 20 = 80 fewer children with lifelong hepatitis B (WHO estimates).']}
   ]},
 glycolysis:{core:['carbons','invest','stagemost','o2why','bread','wherestage','nadplus'],questions:[
   {id:'carbons',kind:'test',lvl:'bio',q:'With oxygen, where do all 6 carbon atoms of a glucose end up?',choices:['In ATP','As CO₂ that you breathe out','As water','They stay in the mitochondrion'],correct:1,
