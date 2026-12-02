@@ -12,7 +12,7 @@ expdesign: {
   tour: [
     'You are asking one question, the way a coach tests one new drill: does the thing you change affect how well bacteria grow? What you change on purpose is the <b>independent variable</b>. What you measure, the colonies on each plate, is the <b>dependent variable</b>.',
     'One column gets the normal condition: 37 °C, or no antibiotic, no UV or no sugar. This <b>control group</b> is your baseline, like a before photo. Without it you cannot tell whether your change did anything.',
-    'Each column has several plates set up the same way. One plate can be a fluke, the way one missed free throw says little about a shooter. These repeats are <b>replicates</b>, and their average shows what is typical.',
+    'Each column has several plates set up the same way. One plate can be a fluke, the way one missed free throw says little about a player. These repeats are <b>replicates</b>, and their average shows what is typical.',
     'The card lists what stays the same for every plate: temperature, sugar, antibiotic, UV and counting time. These are the <b>constants</b>. Change two things at once and you can never say which one caused the result.',
     'Each colony starts as one invisible bacterium. You only see it after about 20 doublings, roughly a million cells packed into a dot just big enough to see. In better conditions the dots show up sooner and grow bigger.',
     'When incubation ends, count the colonies on each plate and average each column. Then compare every column with the control. A gap that shows up on every plate in a column is more convincing than one odd plate.'
