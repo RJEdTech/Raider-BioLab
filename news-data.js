@@ -8,6 +8,119 @@
    name agencies and programs, never parties; no em dashes. */
 window.RAIDER_NEWS = [
  {
+  "id": "namibia-trachoma-elimination-2026",
+  "week": "2026-12-06",
+  "date": "2026-12-02",
+  "title": "Namibia eliminates trachoma, the leading infectious cause of blindness, as a public health problem",
+  "summary": "The World Health Organization validated Namibia as having eliminated trachoma as a public health problem. Namibia is the 35th country to reach this milestone, and the number of people worldwide needing trachoma interventions has fallen by about 94% since 2002.",
+  "numbers": [
+   "Namibia is the 12th country in the WHO African Region and the 35th country worldwide validated for eliminating trachoma as a public health problem (<a href=\"https://afro.who.int/countries/namibia/news/namibia-eliminates-trachoma-public-health-problem\" target=\"_blank\" rel=\"noopener\">WHO Regional Office for Africa, Dec 2, 2026</a>).",
+   "It is the 24th country in the African Region and the 67th worldwide to eliminate at least one neglected tropical disease; trachoma is Namibia's first (<a href=\"https://afro.who.int/countries/namibia/news/namibia-eliminates-trachoma-public-health-problem\" target=\"_blank\" rel=\"noopener\">WHO Regional Office for Africa, Dec 2, 2026</a>).",
+   "People needing trachoma interventions fell from an estimated 1.5 billion in 2002 to below 100 million by November 2025, about 94% fewer (<a href=\"https://afro.who.int/countries/namibia/news/namibia-eliminates-trachoma-public-health-problem\" target=\"_blank\" rel=\"noopener\">WHO Regional Office for Africa, Dec 2, 2026</a>).",
+   "As of March 2026, an estimated 92 million people still lived in trachoma-endemic areas; as of Nov 16, 2026, trachoma was still a public health problem in at least parts of 28 countries (<a href=\"https://afro.who.int/countries/namibia/news/namibia-eliminates-trachoma-public-health-problem\" target=\"_blank\" rel=\"noopener\">WHO Regional Office for Africa, Dec 2, 2026</a>).",
+   "In 2025, 98,829 people worldwide had surgery for advanced trachoma and 47.4 million received antibiotics (<a href=\"https://afro.who.int/countries/namibia/news/namibia-eliminates-trachoma-public-health-problem\" target=\"_blank\" rel=\"noopener\">WHO Regional Office for Africa, Dec 2, 2026</a>).",
+   "Namibia did not need a dedicated trachoma program; surveillance and care were built into eye health and public health services, and the country will keep watching for re-emergence, especially in border areas (<a href=\"https://afro.who.int/countries/namibia/news/namibia-eliminates-trachoma-public-health-problem\" target=\"_blank\" rel=\"noopener\">WHO Regional Office for Africa, Dec 2, 2026</a>)."
+  ],
+  "concept": {
+   "title": "Trachoma: a bacterium, repeated infection, and the SAFE strategy",
+   "html": "Trachoma is caused by the bacterium <i>Chlamydia trachomatis</i>, which spreads from eye to eye on hands, cloths and flies. One infection usually heals, but <b>repeated infections</b> over years scar the inside of the eyelid. The scars pull the lid inward so the lashes scrape the cornea (trichiasis), which can lead to blindness. WHO's <b>SAFE</b> strategy attacks every step: <b>S</b>urgery to turn the lashes back out, <b>A</b>ntibiotics (azithromycin, which blocks the bacterial ribosome) to clear infection in whole communities, <b>F</b>acial cleanliness and <b>E</b>nvironmental improvement (water and sanitation) to cut transmission. When fewer people carry the bacterium, each case infects fewer others, and the disease fades."
+  },
+  "hook": {
+   "prompt": "Use the WHO figures above.",
+   "parts": [
+    {
+     "label": "(a) People at risk fell from 1.5 billion (2002) to 92 million (March 2026). Percent drop? Round to one decimal.",
+     "answer": 93.9,
+     "tol": 0.2,
+     "unit": "%"
+    },
+    {
+     "label": "(b) What percent of the 35 validated countries are in the WHO African Region? Round to one decimal.",
+     "answer": 34.3,
+     "tol": 0.2,
+     "unit": "%"
+    },
+    {
+     "label": "(c) In 2025, about how many people received antibiotics for each person who had trachoma surgery? Round to the nearest whole number.",
+     "answer": 480,
+     "tol": 2,
+     "unit": "people"
+    }
+   ],
+   "worked": "(a) (1,500 &minus; 92) &divide; 1,500 = 1,408 &divide; 1,500 = <b>93.9%</b>, close to WHO's \"about 94%\". (b) 12 &divide; 35 = <b>34.3%</b>. (c) 47,400,000 &divide; 98,829 = 479.6, about <b>480</b>. Antibiotics are given to whole communities to stop spread, while surgery is only for people whose eyelids are already scarred. Prevention reaches far more people than repair."
+  },
+  "hides": "\"Eliminated as a public health problem\" does not mean zero cases. It means a country met WHO's agreed thresholds for active infection in children and for trichiasis, and has a system to handle any new cases. The global counts are estimates from surveys. The 92 million at risk (March 2026) and the \"below 100 million\" (November 2025) come from different dates. WHO's numeric thresholds were not on the page read, so they are not quoted.",
+  "evidence": "Strong: a formal WHO validation after review of a national dossier by an independent group, read on WHO's own regional news page.",
+  "investigate": "Search the <a href=\"https://www.who.int/data/gho\" target=\"_blank\" rel=\"noopener\">WHO Global Health Observatory</a> for trachoma. Find how many people needed antibiotics in your chosen country in two different years and compute the percent change.",
+  "related": [
+   {
+    "href": "index.html#epidemic",
+    "label": "Epidemic"
+   },
+   {
+    "href": "index.html#antibiotic",
+    "label": "Antibiotic resistance"
+   }
+  ]
+ },
+ {
+  "id": "annenberg-wildlife-crossing-2026",
+  "week": "2026-12-06",
+  "date": "2026-12-02",
+  "title": "A wildlife bridge over 10 lanes of Los Angeles freeway opens, reconnecting mountain lion habitat",
+  "summary": "The Wallis Annenberg Wildlife Crossing in Agoura Hills, California, officially opened on Dec 2, 2026. Project officials call it the largest crossing of its kind in the world. A coyote and a raccoon have already been recorded using it.",
+  "numbers": [
+   "The crossing opened after a ribbon-cutting on Wednesday, Dec 2, 2026; it is a $114 million project (<a href=\"https://www.foxla.com/news/wallis-annenberg-wildlife-crossing-officially-opens-101-freeway-agoura-hills\" target=\"_blank\" rel=\"noopener\">FOX 11 Los Angeles, Dec 2, 2026</a>).",
+   "The 1,250-foot crossing spans 10 lanes of the 101 Freeway and a feeder road; about 13 acres of habitat restoration reconnect open space in the Santa Monica Mountains with protected land to the north (<a href=\"https://www.foxla.com/news/wallis-annenberg-wildlife-crossing-officially-opens-101-freeway-agoura-hills\" target=\"_blank\" rel=\"noopener\">FOX 11 Los Angeles, Dec 2, 2026</a>).",
+   "About 300,000 vehicles travel this stretch of the 101 each day (<a href=\"https://www.foxla.com/news/wallis-annenberg-wildlife-crossing-officially-opens-101-freeway-agoura-hills\" target=\"_blank\" rel=\"noopener\">FOX 11 Los Angeles, Dec 2, 2026</a>; <a href=\"https://laist.com/news/climate-environment/wallis-annenberg-wildlife-crossing-opening-101-freeway-agoura-hills\" target=\"_blank\" rel=\"noopener\">LAist, Dec 2, 2026</a>).",
+   "The top of the bridge holds a nearly 1-acre habitat of thousands of native plants, from dozens of species sourced within a 5-mile radius; funding was both public and private (<a href=\"https://laist.com/news/climate-environment/wallis-annenberg-wildlife-crossing-opening-101-freeway-agoura-hills\" target=\"_blank\" rel=\"noopener\">LAist, Dec 2, 2026</a>).",
+   "A coyote was the first large animal seen using the crossing and a raccoon followed a few weeks later, according to the National Wildlife Federation (<a href=\"https://laist.com/news/climate-environment/wallis-annenberg-wildlife-crossing-opening-101-freeway-agoura-hills\" target=\"_blank\" rel=\"noopener\">LAist, Dec 2, 2026</a>). Another report dates the coyote sighting to November (<a href=\"https://www.foxla.com/news/wallis-annenberg-wildlife-crossing-officially-opens-101-freeway-agoura-hills\" target=\"_blank\" rel=\"noopener\">FOX 11 Los Angeles, Dec 2, 2026</a>).",
+   "The crossing was first slated to open in 2025 but was delayed by record rains and flooding; the National Park Service is adding cameras to study its use (<a href=\"https://laist.com/news/climate-environment/wallis-annenberg-wildlife-crossing-opening-101-freeway-agoura-hills\" target=\"_blank\" rel=\"noopener\">LAist, Dec 2, 2026</a>).",
+   "The mountain lion P-22 likely crossed both the 405 and 101 freeways and was largely cut off from other lions; he was euthanized in 2022 after injuries believed to be from a car (<a href=\"https://laist.com/news/climate-environment/wallis-annenberg-wildlife-crossing-opening-101-freeway-agoura-hills\" target=\"_blank\" rel=\"noopener\">LAist, Dec 2, 2026</a>)."
+  ],
+  "concept": {
+   "title": "Habitat fragmentation and gene flow",
+   "html": "A freeway can act like an ocean around an island. Animals that cannot cross it are split into smaller, separate populations. In a small, isolated population, <b>genetic drift</b> removes variety by chance each generation and relatives end up mating, so <b>heterozygosity</b> (the share of genes with two different versions) falls. A simple model says an isolated population with effective size N keeps a fraction (1 &minus; 1/(2N)) of its heterozygosity each generation. Even a few newcomers per generation, which is <b>gene flow</b>, can stop that slide. A crossing also opens more <b>habitat area</b>, and island biogeography predicts that bigger, connected areas hold more species."
+  },
+  "hook": {
+   "prompt": "Use the figures above. Part (c) is a teaching model, not a measurement of the local lions.",
+   "parts": [
+    {
+     "label": "(a) At about 300,000 vehicles a day, how many vehicles pass in one 365-day year? Give the answer in millions.",
+     "answer": 109.5,
+     "tol": 0.1,
+     "unit": "million"
+    },
+    {
+     "label": "(b) What did the crossing cost per foot of length? Round to the nearest dollar.",
+     "answer": 91200,
+     "tol": 100,
+     "unit": "$/ft"
+    },
+    {
+     "label": "(c) An isolated population with effective size N = 10 keeps (1 &minus; 1/20) of its heterozygosity each generation. What percent remains after 5 generations? Round to one decimal.",
+     "answer": 77.4,
+     "tol": 0.2,
+     "unit": "%"
+    }
+   ],
+   "worked": "(a) 300,000 &times; 365 = 109,500,000, or <b>109.5 million</b> vehicles. (b) $114,000,000 &divide; 1,250 ft = <b>$91,200 per foot</b>. (c) 1 &minus; 1/20 = 0.95, and 0.95<sup>5</sup> = 0.774, so <b>77.4%</b> remains: almost a quarter of the variety is lost in 5 generations. Gene flow through a crossing is meant to stop that loss."
+  },
+  "hides": "Opening is not the same as working. The real test is years of camera and GPS data showing which animals use the bridge and whether lions find mates across the freeway. Sources describe different areas (13 acres of restored land vs about 1 acre on top of the bridge) and different dates for the first coyote. \"Largest in the world\" is the project's own description. The heterozygosity model in (c) is a simplified teaching model.",
+  "evidence": "Moderate: two local news reports of the opening, using figures from project officials and the National Wildlife Federation. The Caltrans and National Park Service pages were not opened this week.",
+  "investigate": "Open the <a href=\"https://dot.ca.gov/caltrans-near-me/district-7/district-7-projects/d7-101-annenberg-wildlife-crossing\" target=\"_blank\" rel=\"noopener\">Caltrans project page</a>. Find the bridge width, and compute its area in square feet and acres (1 acre = 43,560 ft&sup2;).",
+  "related": [
+   {
+    "href": "index.html#islandbio",
+    "label": "Island biogeography"
+   },
+   {
+    "href": "index.html#hardyweinberg",
+    "label": "Hardy-Weinberg"
+   }
+  ]
+ },
+ {
   "id": "lichen-gene-drought-cereals-2026",
   "week": "2026-11-29",
   "date": "2026-11-25",
