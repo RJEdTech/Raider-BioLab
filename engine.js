@@ -23,7 +23,7 @@ let level=store.get(LAB_KEY+'-level');if(!(level in LV))level='bio';
    ?level=bio|honors|ap picks the starting detail level for this visit only. */
 const QS=(()=>{try{return new URLSearchParams(location.search);}catch(e){return new URLSearchParams('');}})();
 const EMBED=QS.has('embed'),QMODE=QS.get('mode'),QLVL=QS.get('level'),QLAB=QS.get('lab');
-const MODES=['guided','test','game','lab','vlab','review','frq'];
+const MODES=['guided','test','game','lab','vlab','review','frq','factors'];
 if(QLVL&&(QLVL in LV))level=QLVL;
 BL.embed=EMBED;
 const atLeast=l=>LV[level]>=LV[l||'bio'];
@@ -346,19 +346,27 @@ function tiBind(sim,root){const box=root&&root.querySelector('[data-ti-box]');if
   const s=document.createElement('style');s.textContent=css;document.head.appendChild(s);})();
 BL.turnIn={text:tiText,mins:rlMins};
 function buildModebar(sim){const bar=sim.ui.sec.querySelector('.modebar');if(!bar)return;const d=sim.def,opts=[];
-  if(d.tour)opts.push(['guided',d.learn?'Learn it':'Guided']);if(d.learn&&(d.challenges||d.review))opts.push(['test','Test yourself']);if(d.game)opts.push(['game',d.game.label||'Challenge']);opts.push(['lab','Full lab']);if(d.labs&&d.labs.length)opts.push(['vlab','Virtual lab']);if(d.review&&!d.learn)opts.push(['review','Review']);if(d.frq)opts.push(['frq','Free response']);
+  if(d.tour)opts.push(['guided',d.learn?'Learn it':'Guided']);if(d.learn&&(d.challenges||d.review))opts.push(['test','Test yourself']);if(d.game)opts.push(['game',d.game.label||'Challenge']);opts.push(['lab','Full lab']);if(d.factors)opts.push(['factors',d.factors.label||'Change the variables']);if(d.labs&&d.labs.length)opts.push(['vlab','Virtual lab']);if(d.review&&!d.learn)opts.push(['review','Review']);if(d.frq)opts.push(['frq','Free response']);
   if(opts.length<2){bar.hidden=true;return;}
   bar.innerHTML=opts.map(([m,l])=>`<button type="button" data-mode="${m}">${l}<span class="mm" data-mm="${m}"></span></button>`).join('');rlPaint(sim);
   bar.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setMode(sim,b.dataset.mode,true)));}
-function restoreVisibility(sim){const d=sim.def;sim.ui.sec.querySelectorAll('[data-lvl]').forEach(e=>{e.hidden=!atLeast(e.dataset.lvl)||(!!e.dataset.vlab&&sim.mode!=='vlab');});if(d.onLevel)d.onLevel(sim);}
-function setMode(sim,mode,user){const d=sim.def;if(mode==='guided'&&!hasGuide(sim))mode='lab';if(mode==='test'&&!(d.learn&&(d.challenges||d.review)))mode='lab';if(mode!=='review')sim.testFlow=false;if(mode==='game'&&!d.game)mode='lab';if(mode==='vlab'&&!(d.labs&&d.labs.length))mode='lab';if(mode==='review'&&!d.review)mode='lab';if(mode==='frq'&&!d.frq)mode='lab';if(!MODES.includes(mode))mode='lab';
+function restoreVisibility(sim){const d=sim.def;sim.ui.sec.querySelectorAll('[data-lvl]').forEach(e=>{e.hidden=!atLeast(e.dataset.lvl)||(!!e.dataset.vlab&&sim.mode!=='vlab');});if(d.onLevel)d.onLevel(sim);fxPaint(sim);}
+/* def.factors={label,lab:[control ids],labTitle} (Dec 14, 2026; Paul Stearman): the variables get their own tab.
+   Full lab keeps the picture and only the controls listed in `lab` (a zoom, a view); the new tab is the old bench:
+   every other control, the readouts, graph, predictions, investigation and data table. Inside the engine it is
+   still mode 'lab' with sim.fx=true, so everything that checks for the lab keeps working. */
+function fxPaint(sim){const d=sim.def,u=sim.ui;if(!d.factors||!u||!u.ctlW)return;const only=d.factors.lab||[],plain=sim.mode==='lab'&&!sim.fx;
+  (d.controls||[]).forEach(c=>{const w=u.ctlW[c.id];if(w&&(only.includes(c.id)?!plain:plain))w.hidden=true;});
+  const h=u.ctrls&&u.ctrls.querySelector('h3');if(h)h.textContent=plain?(d.factors.labTitle||'View'):(d.controlsTitle||'Variables');}
+function fxDefaults(sim,plain){const d=sim.def,only=d.factors.lab||[],v={};(d.controls||[]).forEach(c=>{if(only.includes(c.id)?!plain:plain)v[c.id]=c.def;});applyValues(sim,v);}
+function setMode(sim,mode,user){const d=sim.def;let fx=false;if(mode==='factors'){fx=!!d.factors;mode='lab';}if(mode==='guided'&&!hasGuide(sim))mode='lab';if(mode==='test'&&!(d.learn&&(d.challenges||d.review)))mode='lab';if(mode!=='review')sim.testFlow=false;if(mode==='game'&&!d.game)mode='lab';if(mode==='vlab'&&!(d.labs&&d.labs.length))mode='lab';if(mode==='review'&&!d.review)mode='lab';if(mode==='frq'&&!d.frq)mode='lab';if(!MODES.includes(mode))mode='lab';
   const was=sim.mode;
   if(sim.game&&mode!=='game')gameStop(sim);
   if(sim.tour&&sim.tour.on)tourExit(sim,'mode');
   if(was==='vlab'&&mode!=='vlab')vlabExit(sim);
-  sim.mode=mode;if(user)store.set(modeKey(sim),mode);try{bdEnsure(sim);}catch(e){}
-  const sec=sim.ui.sec;const cm=mode==='test'?'guided':mode;MODES.forEach(m=>sec.classList.toggle('m-'+m,m===cm));sec.classList.toggle('m-test',mode==='test');sec.classList.toggle('has-learn',!!d.learn);sec.classList.remove('g-try','g-done','rv-see','fq-see');
-  sec.querySelectorAll('.modebar button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode||(!!d.learn&&mode==='review'&&b.dataset.mode==='test'))));
+  sim.mode=mode;sim.fx=fx;if(user)store.set(modeKey(sim),fx?'factors':mode);try{bdEnsure(sim);}catch(e){}
+  const sec=sim.ui.sec;const cm=mode==='test'?'guided':mode;MODES.forEach(m=>sec.classList.toggle('m-'+m,m===cm));sec.classList.toggle('m-test',mode==='test');sec.classList.toggle('m-factors',fx);sec.classList.toggle('lab-plain',!!d.factors&&mode==='lab'&&!fx);if(d.factors)fxDefaults(sim,mode==='lab'&&!fx);sec.classList.toggle('has-learn',!!d.learn);sec.classList.remove('g-try','g-done','rv-see','fq-see');
+  sec.querySelectorAll('.modebar button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===(fx?'factors':mode)||(!!d.learn&&mode==='review'&&b.dataset.mode==='test'))));
   sim.ui.donecard.hidden=true;sim.ui.gamecard.hidden=true;sim.guide=null;
   const ex=sim.ui.tourbar&&sim.ui.tourbar.querySelector('[data-tour=exit]');if(ex)ex.textContent=mode==='guided'?'Skip to the full lab':'Exit walkthrough';
   lnPred(sim,mode==='test');if(mode==='test'){sim.guide={phase:'try',test:true};sim.tScore={};lnBase(sim,0);guideTry(sim);}
@@ -762,7 +770,7 @@ function bdEnsure(sim){const B=BORDER[sim.def.id],ui=sim.ui;if(!B||!ui||!ui.stag
 /* ---------- "Embed this tool in Canvas" panel ---------- */
 function embedUrl(sim,o){let base=location.href.split('#')[0].split('?')[0].replace(/index\.html$/,'');const q=new URLSearchParams();q.set('embed','1');if(o.mode)q.set('mode',o.mode);if(o.mode==='vlab'&&o.lab)q.set('lab',o.lab);if(o.level)q.set('level',o.level);return base+'?'+q.toString()+'#'+sim.def.hash;}
 function buildEmbed(sim){const box=sim.ui.sec.querySelector('.embed-b');if(!box||EMBED){const d=sim.ui.sec.querySelector('.embed-box');if(d&&EMBED)d.hidden=true;return;}const d=sim.def,id=d.id;
-  const modes=[d.tour?['guided','Guided (walkthrough, then predictions)']:null,d.game?['game',(d.game.label||'Challenge')+' game']:null,['lab','Full lab'],d.labs&&d.labs.length?['vlab','Virtual lab (a teacher’s handout on the bench)']:null,d.review?['review','Review questions']:null,d.frq?['frq','Free-response practice']:null].filter(Boolean),labs=d.labs||[];
+  const modes=[d.tour?['guided','Guided (walkthrough, then predictions)']:null,d.game?['game',(d.game.label||'Challenge')+' game']:null,['lab','Full lab'],d.factors?['factors',d.factors.label||'Change the variables']:null,d.labs&&d.labs.length?['vlab','Virtual lab (a teacher’s handout on the bench)']:null,d.review?['review','Review questions']:null,d.frq?['frq','Free-response practice']:null].filter(Boolean),labs=d.labs||[];
   box.innerHTML=`<p>Put this tool right inside a Canvas page, assignment or discussion. Students use it there with no login, and nothing they do leaves their device.</p>
   <div class="emb-opts"><label>Start in <select class="sel" data-e="mode">${modes.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('')}</select></label>
   ${labs.length>1?`<label data-e-lab hidden>Lab <select class="sel" data-e="lab"><option value="">Students choose</option>${labs.map(l=>`<option value="${esc(l.id)}">${esc(l.title)}</option>`).join('')}</select></label>`:''}
@@ -847,7 +855,7 @@ function applyLevel(sim){const ui=sim.ui,d=sim.def;setTimeout(()=>{rlPaint(sim);
     const nc=trialCols(sim).filter(c=>c.num);const opts=nc.map(c=>`<option value="${c.id}">${c.label}</option>`).join('');ui.gx.innerHTML=opts;ui.gy.innerHTML=opts;
     if(nc.length){if(!nc.find(c=>c.id===sim.gx))sim.gx=nc[0].id;if(!nc.find(c=>c.id===sim.gy))sim.gy=(nc.find(c=>c.id===d.defaultGraph)||nc[nc.length-1]).id;ui.gx.value=sim.gx;ui.gy.value=sim.gy;}}
   sim.ch={idx:0,phase:'ask',pick:null,changed:false};renderChallenge(sim);renderTable(sim);sim.infoDirty=true;
-  if(sim.mode)setMode(sim,sim.mode);
+  if(sim.mode)setMode(sim,sim.fx?'factors':sim.mode);
   if(sim.mode==='vlab'&&sim.vlab)vlabVis(sim);}
 
 /* ---------- predict-then-test challenges ---------- */

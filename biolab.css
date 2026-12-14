@@ -331,6 +331,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .real-uses .ru-h{margin:0 0 4px;font-weight:700;font-size:.85rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .real-uses ul{margin:0;padding-left:1.1em}.real-uses li{margin:2px 0}
 .sim.m-guided .real-uses,.sim.m-game .real-uses{display:none}
+/* def.factors (Dec 14, 2026): Full lab is the picture; the readouts, graph, predictions and data table live on the variables tab */
+.sim.lab-plain .readouts,.sim.lab-plain .lower,.sim.lab-plain .trials,.sim.lab-plain .real-uses .ru-q{display:none}
 .donecard .dc-take{margin:6px 0 10px;padding:8px 12px;background:var(--card);border-radius:8px;border:1px solid var(--line)}
 .real-uses .ru-q{margin:0 0 8px;font-weight:600}
 .real-uses .ru-q{margin:0 0 8px;font-weight:600}
