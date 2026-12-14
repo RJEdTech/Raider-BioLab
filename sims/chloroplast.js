@@ -12,45 +12,62 @@ const EPATH=polyline([[95,262],[190,262],[262,262],[262,300],[332,328],[400,300]
 const W={x:690,y:96,r:58};
 
 /* ---------- Calvin cycle close-up (Dec 14, 2026; asked for by Paul Stearman, Honors Biology) ----------
-   One round of the cycle's bookkeeping, replayed in a loop:
-     1. 3 CO₂ + 3 RuBP (5 C) → 6 3-PGA (3 C)        carbon fixation, by rubisco
-     2. 6 ATP + 6 NADPH turn them into 6 G3P        reduction
+   One round of the cycle, replayed in a loop. Every carbon is its own ball, tracked the whole way round
+   (the glycolysis close-up idea), so students watch the molecules change instead of reading that they did:
+     1. 3 CO₂ slide into 3 RuBP one at a time (5 C → 6 C), then each 6-carbon chain snaps into two 3-carbon 3-PGA
+     2. one ATP and one NADPH land on each 3-PGA; it gets a green ring (G3P). The meter counts what is spent
      3. 1 G3P leaves to build sugar
-     4. 5 G3P + 3 ATP → 3 RuBP                      regeneration
+     4. 3 more ATP land; the 15 carbons of the other 5 G3P move, ball by ball, into 3 RuBP
    Its speed follows the model's sugar rate (st.Exp), so it stops in the dark or without CO₂.
    Blue carbons are the ones that just came in as CO₂. Only the carbon skeletons and phosphates are drawn. */
-const CZ={T:16,S:{rubp:[230,96],rub:[400,96],pga:[570,96],red:[628,222],g3p:[570,344],out:[400,344],g5:[230,344],reg:[172,222]},
-  L:{rubp:[230,142],rub:[400,146],pga:[570,142],red:[540,160],g3p:[570,286],out:[400,286],g5:[230,286],reg:[262,160]},   /* where each stop's label sits, inside the loop */
-  PATH:[[0,.10,'rubp','rub'],[.10,.14,'rub','rub'],[.14,.20,'rub','pga'],[.20,.32,'pga','red'],[.32,.50,'red','red'],[.50,.58,'red','g3p'],[.58,.66,'g3p','out'],[.66,.74,'out','out'],[.74,.79,'out','g5'],[.79,.84,'g5','reg'],[.84,.94,'reg','reg'],[.94,1.01,'reg','rubp']],
+const CZ={T:20,S:{rubp:[230,96],rub:[400,96],pga:[570,96],red:[628,222],g3p:[570,344],out:[400,344],g5:[230,344],reg:[172,222]},
+  L:{rubp:[230,142],rub:[400,146],pga:[540,160],red:[540,160],g3p:[570,286],out:[400,286],g5:[230,286],reg:[262,160]},   /* where each stop's label sits, inside the loop */
+  PATH:[[0,.08,'rubp','rub'],[.08,.24,'rub','rub'],[.24,.30,'rub','pga'],[.30,.38,'pga','red'],[.38,.54,'red','red'],[.54,.62,'red','g3p'],[.62,.68,'g3p','out'],[.68,.76,'out','out'],[.76,.80,'out','g5'],[.80,.84,'g5','reg'],[.84,.95,'reg','reg'],[.95,1.01,'reg','rubp']],
+  WIN:{1:[0,.24],2:[.24,.54],3:[.54,.76],4:[.76,1]},
   CARB:'#69727d',NEW:'#2a6fdb',PHOS:'#e0a400',HOT:'#2e9b4f',
+  RX:[-24,-12,0,12,24],C6:[-30,-18,6,18,30],PG:[-42,-30,18,30,42],
   STEP:[{n:{bio:'Carbon enters',honors:'Carbon fixation'},d:'3 CO₂ + 3 RuBP → 6 3-PGA',at:[300,68]},
         {n:{bio:'Energy is added',honors:'Reduction'},d:'6 ATP + 6 NADPH → 6 G3P',at:[652,112]},
         {n:{bio:'One G3P leaves',honors:'One G3P leaves'},d:'1 of every 6 goes to build sugar',at:[500,372]},
         {n:{bio:'RuBP is rebuilt',honors:'Regeneration'},d:'5 G3P + 3 ATP → 3 RuBP',at:[146,306]}]};
-const ez=x=>x<=0?0:x>=1?1:x*x*(3-2*x),sg=(f,a,b)=>clamp((f-a)/(b-a),0,1),mix=(A,B,u)=>[A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u];
-const czStep=f=>f<0.20?0:f<0.52?1:f<0.76?2:3;
-/* a formation is a list of molecules: [dx, dy, carbons, index of the new (blue) carbon or -1, phosphates, energized] */
-function czForm(kind){const rows=[-19,0,19];
-  if(kind==='rubp')return rows.map(y=>[0,y,5,-1,2,0]);
-  if(kind==='rubp2')return rows.map((y,i)=>[0,y,5,i<2?2:-1,2,0]);
-  const six=[];rows.forEach(y=>{six.push([-30,y,3,2,1,0]);six.push([30,y,3,-1,1,0]);});
-  return kind==='g5'?six.filter((m,i)=>i!==4):six;}
-function czMol(ctx,x,y,m,a,hot,newA){const n=m[2],g=12,w=(n-1)*g,x0=x-w/2;if(a<=0)return;ctx.globalAlpha=a;
-  ctx.strokeStyle=CZ.CARB;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x0-(m[4]>1?g:0),y);ctx.lineTo(x0+w+g,y);ctx.stroke();
-  for(let i=0;i<n;i++){ctx.fillStyle=CZ.CARB;ctx.beginPath();ctx.arc(x0+i*g,y,5.5,0,6.29);ctx.fill();
-    if(i===m[3]&&newA>0){ctx.globalAlpha=a*newA;ctx.fillStyle=CZ.NEW;ctx.fill();ctx.globalAlpha=a;}
-    if(hot){ctx.strokeStyle=CZ.HOT;ctx.lineWidth=2.2;ctx.stroke();}}
-  const ph=px=>{ctx.fillStyle=CZ.PHOS;ctx.strokeStyle='#8a6500';ctx.lineWidth=1;ctx.beginPath();ctx.arc(px,y,4.6,0,6.29);ctx.fill();ctx.stroke();};
-  ph(x0+w+g);if(m[4]>1)ph(x0-g);ctx.globalAlpha=1;}
-function czGroup(ctx,c,kind,a,o){o=o||{};czForm(kind).forEach((m,i)=>{if(o.skip===i)return;czMol(ctx,c[0]+m[0],c[1]+m[1],m,a,o.hot?o.hot(i):false,o.newA===undefined?1:o.newA);});}
-function czDots(ctx,f,t0,n,src,dst,col){for(let i=0;i<n;i++){const a=t0+i*0.006,u=sg(f,a,a+0.07),u2=sg(f,a+0.10,a+0.17);if(u<=0||u2>=1)continue;
-    const to=[dst[0]+(i%2?14:-14),dst[1]+(Math.floor(i/2)-(n>3?1:0.5))*14],q=u<1?mix(src,to,ez(u)):mix(to,[src[0],src[1]+26],ez(u2));
-    ctx.beginPath();ctx.arc(q[0],q[1],5.5,0,6.29);if(u<1){ctx.fillStyle=col;ctx.fill();}else if(u2>0){ctx.globalAlpha=1-u2*0.5;ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1;}}}
+const ez=x=>x<=0?0:x>=1?1:x*x*(3-2*x),sg=(f,a,b)=>clamp((f-a)/(b-a),0,1),mix=(A,B,u)=>[A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u],lp1=(a,b,u)=>a+(b-a)*u;
+const czStep=f=>f<0.24?0:f<0.54?1:f<0.76?2:3;
+const czRow=r=>(r-1)*20;
+/* the six 3-carbon molecules after the split: A = left half of a row (ends in the new carbon), B = right half */
+const CZM=[0,1,2,3,4,5].map(m=>({r:m>>1,A:!(m&1)}));
+const czIn=r=>[0.04+r*0.035,0.09+r*0.035];          // when CO₂ number r slides into its RuBP
+const czRing=m=>0.42+m*0.02;                          // when molecule m has its ATP and NADPH and becomes G3P
+/* every ball, bond and phosphate at phase f, relative to the group's centre */
+function czScene(f){const o={b:[],bonds:[],ph:[],g:[]},X=CZ;
+  if(f<0.24){const s=ez(sg(f,0.19,0.24));o.s=s;
+    for(let r=0;r<3;r++){const w=czIn(r),g=ez(sg(f,w[0],w[1])),y=czRow(r),xs=[];o.g[r]=g;
+      for(let j=0;j<5;j++){const x=lp1(lp1(X.RX[j],X.C6[j],g),X.PG[j],s);xs.push(x);o.b.push({x,y});}
+      const xn=lp1(-6,-18,s),pl=lp1(lp1(-36,-42,g),-54,s),pr=lp1(lp1(36,42,g),54,s);
+      if(g>=1)o.b.push({x:xn,y,nw:1});
+      o.ph.push({x:pl,y,a:1},{x:pr,y,a:1});
+      if(s>0)o.bonds.push({p:[pl,y,xn,y],a:1},{p:[xs[2],y,pr,y],a:1});else o.bonds.push({p:[pl,y,pr,y],a:1});}
+    return o;}
+  const q=ez(sg(f,0.87,0.94)),lv=ez(sg(f,0.68,0.76)),nwA=1-sg(f,0.95,1);let k=0;
+  CZM.forEach((M,m)=>{const y=czRow(M.r),xs=M.A?[-42,-30,-18]:[18,30,42],px=M.A?-54:54,ring=f>=0.54?1:f>=czRing(m)?1:0;
+    if(m===4){if(f>=0.76)return;const dx=lv*30,dy=lv*118;xs.forEach((x,i)=>o.b.push({x:x+dx,y:y+dy,nw:i===2?1:0,ring}));o.ph.push({x:px+dx,y:y+dy,a:1});o.bonds.push({p:[px+dx,y+dy,xs[2]+dx,y+dy],a:1});return;}
+    const pts=xs.map((x,i)=>{const t=[X.RX[k%5],czRow(Math.floor(k/5))];k++;return [lp1(x,t[0],q),lp1(y,t[1],q)];});
+    pts.forEach((P,i)=>o.b.push({x:P[0],y:P[1],nw:M.A&&i===2?nwA:0,ring:ring*(1-q)}));
+    if(q<0.5){o.bonds.push({p:[lp1(px,M.A?pts[0][0]:pts[2][0],q*2),pts[M.A?0:2][1],pts[M.A?2:0][0],pts[M.A?2:0][1]],a:1-q*2});}
+    o.ph.push({x:px,y,a:1-q});});
+  if(q>0)for(let r=0;r<3;r++){o.ph.push({x:-36,y:czRow(r),a:q},{x:36,y:czRow(r),a:q});if(q>0.5)o.bonds.push({p:[-36,czRow(r),36,czRow(r)],a:q*2-1});}
+  o.q=q;return o;}
+function czDot(ctx,q,col,hollow,a){ctx.globalAlpha=a===undefined?1:a;ctx.beginPath();ctx.arc(q[0],q[1],5.5,0,6.29);if(hollow){ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();}else{ctx.fillStyle=col;ctx.fill();}ctx.globalAlpha=1;}
+/* an energy carrier: flies in full, sits on its molecule, leaves spent (hollow) */
+function czCarrier(ctx,f,t0,tGo,src,dst,col){const u=sg(f,t0,t0+0.03),u2=sg(f,tGo,tGo+0.05);if(u<=0||u2>=1)return;
+  if(u2>0)czDot(ctx,mix(dst,[src[0],src[1]+28],ez(u2)),col,true,1-u2*0.4);else czDot(ctx,mix(src,dst,ez(u)),col,false);}
 function drawCalvin(sim,ctx,vdt,k,t){const s=sim.st,p=sim.p,v=sim.vis,hon=atLeast('honors'),S=CZ.S,small=k<1.3,ink=PAL['cv-ink'],soft=PAL['cv-soft'];
   ctx.fillStyle=PAL['cv-bg2'];ctx.fillRect(0,0,800,450);ctx.fillStyle='rgba(80,160,80,.10)';ctx.fillRect(0,0,800,450);
-  if(v.cz===undefined){v.cz=0;v.czOut=0;}
-  const rate=clamp(s.Exp/0.27,0,1.3),stalled=rate<0.08,was=v.cz;v.cz+=rate*vdt/CZ.T;if(was<0.74&&v.cz>=0.74)v.czOut++;if(v.cz>=1)v.cz-=1;
-  const f=v.cz,st=czStep(f);
+  if(v.cz===undefined){v.cz=0;v.czOut=0;v.czH=0;}
+  const rate=clamp(s.Exp/0.27,0,1.3),stalled=rate<0.08,win=CZ.WIN[p.czstep];
+  if(win){if(v.cz<win[0]||v.cz>win[1])v.cz=win[0];      // replay one step: play it, hold on the result, play it again
+    if(v.cz>=win[1]-0.0005){v.czH+=vdt;if(v.czH>1.4){v.cz=win[0];v.czH=0;}}else v.cz=Math.min(win[1]-0.0004,v.cz+rate*vdt/CZ.T);}
+  else{const was=v.cz;v.cz+=rate*vdt/CZ.T;if(was<0.76&&v.cz>=0.76)v.czOut++;if(v.cz>=1)v.cz-=1;}
+  const f=clamp(v.cz,0,0.9999),st=czStep(f);v.czf=f;
   txt(ctx,'STROMA',12,22,{s:12*k,w:700,c:soft});
   // the loop and its direction
   ctx.save();ctx.globalAlpha=.22;ctx.strokeStyle=PAL['s3'];ctx.lineWidth=30;rr(ctx,172,96,456,248,70);ctx.stroke();ctx.globalAlpha=.75;ctx.fillStyle=PAL['s3'];
@@ -62,43 +79,48 @@ function drawCalvin(sim,ctx,vdt,k,t){const s=sim.st,p=sim.p,v=sim.vis,hon=atLeas
   CZ.STEP.forEach((q,i)=>{const on=i===st,r=(on?13:11)*Math.min(k,1.4);ctx.globalAlpha=on?1:.4;ctx.fillStyle='#c8102e';ctx.beginPath();ctx.arc(q.at[0],q.at[1],r,0,6.29);ctx.fill();txt(ctx,String(i+1),q.at[0],q.at[1]+1,{s:12*k,w:700,c:'#fff',a:'center',b:'middle'});ctx.globalAlpha=1;});
   txt(ctx,(small?'Step '+(st+1)+': ':'')+lvText(CZ.STEP[st].n),400,small?212:222,{s:15*k,w:700,a:'center',b:'middle',c:ink});
   if(small){txt(ctx,CZ.STEP[st].d,400,235,{s:12*k,a:'center',b:'middle',c:ink});}
-  // where the group of molecules is, and what it is made of
-  let lab,carb;const lb=(n,name,cn)=>{lab=n+' '+name;carb=cn;};
+  // where the group is on the loop
   const sgm=CZ.PATH.find(q=>f<q[1])||CZ.PATH[0],u0=ez(sg(f,sgm[0],sgm[1])),c=mix(S[sgm[2]],S[sgm[3]],u0),lp=mix(CZ.L[sgm[2]],CZ.L[sgm[3]],u0);
-  const PGA=hon?'3-PGA':small?'3-carbon pieces':'3-carbon';
-  if(f<0.10){czGroup(ctx,c,'rubp',1);lb(3,'RuBP',15);
-    for(let i=0;i<3;i++){const u=ez(sg(f,0.005+i*0.012,0.085+i*0.006)),q=mix([S.rub[0]+(i-1)*34,-16],[c[0]+42,c[1]+(i-1)*19],u);   // CO₂: carbon with its two oxygens
-      ctx.strokeStyle=CZ.CARB;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(q[0]-10,q[1]);ctx.lineTo(q[0]+10,q[1]);ctx.stroke();[-10,10].forEach(d=>{ctx.fillStyle='#d6453d';ctx.beginPath();ctx.arc(q[0]+d,q[1],4.5,0,6.29);ctx.fill();});ctx.fillStyle=CZ.NEW;ctx.beginPath();ctx.arc(q[0],q[1],5.5,0,6.29);ctx.fill();}}
-  else if(f<0.14){const u=sg(f,0.10,0.14);czGroup(ctx,c,'rubp',1-u);czGroup(ctx,c,'six',u);ctx.globalAlpha=(1-u)*.8;ctx.strokeStyle=CZ.NEW;ctx.lineWidth=3;ctx.beginPath();ctx.arc(c[0],c[1],30+u*46,0,6.29);ctx.stroke();ctx.globalAlpha=1;lb(6,PGA,18);}
-  else if(f<0.50){czGroup(ctx,c,'six',1,{hot:i=>f>0.385+i*0.012});if(f<0.42)lb(6,PGA,18);else lb(6,'G3P',18);}
-  else if(f<0.66){czGroup(ctx,c,'six',1,{hot:()=>true});lb(6,'G3P',18);}
-  else if(f<0.74){const u=ez(sg(f,0.66,0.74)),m=czForm('six')[4];czGroup(ctx,c,'six',1,{hot:()=>true,skip:4});czMol(ctx,c[0]+m[0]+u*30,c[1]+m[1]+u*118,m,1,true,1);lb(5,'G3P',15);}
-  else if(f<0.86){czGroup(ctx,c,'g5',1,{hot:()=>true});lb(5,'G3P',15);}
-  else if(f<0.92){const u=sg(f,0.86,0.92);czGroup(ctx,c,'g5',1-u,{hot:()=>true});czGroup(ctx,c,'rubp2',u);if(u<0.5)lb(5,'G3P',15);else lb(3,'RuBP',15);}
-  else{czGroup(ctx,c,'rubp2',1,{newA:1-sg(f,0.95,1)});lb(3,'RuBP',15);}
-  // label the group on the outside of the loop
+  const sc=czScene(f),AT=PAL['cv-atp'],NA=PAL['s5'];
+  // CO₂ waiting, then sliding in one at a time; its two oxygens fall away as the carbon joins the chain
+  if(f<0.24)for(let r=0;r<3;r++){const g=sc.g[r];if(g>=1)continue;const q=mix([482+r*38,76],[c[0]-6,c[1]+czRow(r)],g),oa=1-g,sp=10+g*8;
+    ctx.globalAlpha=oa;ctx.strokeStyle=CZ.CARB;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(q[0]-sp,q[1]);ctx.lineTo(q[0]+sp,q[1]);ctx.stroke();[-sp,sp].forEach(d=>{ctx.fillStyle='#d6453d';ctx.beginPath();ctx.arc(q[0]+d,q[1],4.5,0,6.29);ctx.fill();});ctx.globalAlpha=1;czDot(ctx,q,CZ.NEW);}
+  // bonds, phosphates, then every carbon
+  sc.bonds.forEach(b=>{if(b.a<=0)return;ctx.globalAlpha=b.a;ctx.strokeStyle=CZ.CARB;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(c[0]+b.p[0],c[1]+b.p[1]);ctx.lineTo(c[0]+b.p[2],c[1]+b.p[3]);ctx.stroke();});
+  sc.ph.forEach(q=>{if(q.a<=0)return;ctx.globalAlpha=q.a;ctx.fillStyle=CZ.PHOS;ctx.strokeStyle='#8a6500';ctx.lineWidth=1;ctx.beginPath();ctx.arc(c[0]+q.x,c[1]+q.y,4.6,0,6.29);ctx.fill();ctx.stroke();});ctx.globalAlpha=1;
+  sc.b.forEach(b=>{const x=c[0]+b.x,y=c[1]+b.y;ctx.fillStyle=CZ.CARB;ctx.beginPath();ctx.arc(x,y,5.5,0,6.29);ctx.fill();if(b.nw>0){ctx.globalAlpha=b.nw;ctx.fillStyle=CZ.NEW;ctx.fill();ctx.globalAlpha=1;}if(b.ring>0){ctx.globalAlpha=b.ring;ctx.strokeStyle=CZ.HOT;ctx.lineWidth=2.2;ctx.stroke();ctx.globalAlpha=1;}});
+  // the snap: each 6-carbon chain breaks in the middle
+  if(sc.s>0&&sc.s<1)for(let r=0;r<3;r++){const y=c[1]+czRow(r),a=1-sc.s;ctx.globalAlpha=a;ctx.strokeStyle='#c8102e';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(c[0]-4,y-9);ctx.lineTo(c[0]+2,y-3);ctx.lineTo(c[0]-3,y+3);ctx.lineTo(c[0]+3,y+9);ctx.stroke();ctx.globalAlpha=1;}
+  // energy carriers land on their own molecule (step 2); 3 more ATP for the rebuild (step 4)
+  let aUsed=0,nUsed=0;
+  CZM.forEach((M,m)=>{const ta=0.38+m*0.02,at=[c[0]+(M.A?-30:30),c[1]+czRow(M.r)];if(f>=ta+0.03&&f<0.99)aUsed++;if(f>=ta+0.04&&f<0.99)nUsed++;
+    if(f>=0.30&&f<0.62){czCarrier(ctx,f,ta,ta+0.045,[786,172],[at[0]-6,at[1]-11],AT);czCarrier(ctx,f,ta+0.01,ta+0.045,[786,286],[at[0]+6,at[1]+11],NA);}});
+  for(let i=0;i<3;i++){const ta=0.84+i*0.012;if(f>=ta+0.03&&f<0.99)aUsed++;if(f>=0.80)czCarrier(ctx,f,ta,0.93,[14,172],[S.reg[0]-64,S.reg[1]+czRow(i)],AT);}
+  // what the group is right now, in words and carbons
+  let lab,carb;const PGA=hon?'3-PGA':small?'3-carbon pieces':'3-carbon',inN=f<0.24?sc.g.filter(g=>g>=1).length:3;
+  if(f<0.19){lab=inN?'3 RuBP + '+inN+' CO₂':'3 RuBP';carb=15+inN;}else if(f<0.52){lab='6 '+PGA;carb=18;}else if(f<0.72){lab='6 G3P';carb=18;}else if(f<0.905){lab='5 G3P';carb=15;}else{lab='3 RuBP';carb=15;}
   txt(ctx,lab,lp[0],lp[1]-(small?0:-4),{s:13*k,w:700,a:'center',b:'middle',c:ink});if(small)txt(ctx,carb+' carbons',lp[0],lp[1]+17,{s:12*k,a:'center',b:'middle',c:soft});
-  // ATP and NADPH from the light reactions (step 2), ATP again (step 4)
-  const AT=PAL['cv-atp'],NA=PAL['s5'];
-  czDots(ctx,f,0.30,6,[786,172],[S.red[0]-4,S.red[1]-4],AT);czDots(ctx,f,0.31,6,[786,286],[S.red[0]+4,S.red[1]+4],NA);czDots(ctx,f,0.83,3,[14,172],S.reg,AT);
   ctx.globalAlpha=st===1?1:.45;txt(ctx,'6 ATP',792,128,{s:13*k,w:700,a:'right',c:ink});txt(ctx,'6 NADPH',792,336,{s:13*k,w:700,a:'right',c:ink});
   ctx.globalAlpha=st===3?1:.45;txt(ctx,'3 ATP',8,128,{s:13*k,w:700,c:ink});ctx.globalAlpha=1;
   if(small){txt(ctx,'from the light reactions',792,146,{s:11.5*k,a:'right',c:soft});txt(ctx,'from the light reactions',8,146,{s:11.5*k,c:soft});}
   txt(ctx,'3 CO₂',S.rub[0]+74,34,{s:13*k,w:700,c:ink});if(small)txt(ctx,'from the air',S.rub[0]+74,52,{s:11.5*k,c:soft});
+  // the bill for this round: a slot fills each time a carrier is spent (the glycolysis ATP meter idea)
+  if(small){const meter=(label,n,used,col,y)=>{txt(ctx,label,612,y+4,{s:11.5*k,w:700,c:ink});for(let i=0;i<n;i++){ctx.beginPath();ctx.arc(676+i*13,y,5,0,6.29);if(i<used){ctx.fillStyle=col;ctx.fill();}else{ctx.strokeStyle=soft;ctx.lineWidth=1.3;ctx.stroke();}}};
+    txt(ctx,'Spent this round',612,20,{s:11.5*k,c:soft});meter('ATP',9,aUsed,AT,38);meter('NADPH',6,nUsed,NA,58);}
   // sugar leaving
   ctx.strokeStyle=PAL['s3'];ctx.fillStyle=PAL['s3'];ctx.lineWidth=4;ctx.globalAlpha=.75;ctx.beginPath();ctx.moveTo(400,388);ctx.lineTo(400,418);ctx.stroke();ctx.beginPath();ctx.moveTo(400,430);ctx.lineTo(391,416);ctx.lineTo(409,416);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
-  txt(ctx,'G3P out: '+v.czOut,434,414,{s:13*k,w:700,c:ink});if(small)txt(ctx,'to build glucose and other sugars',434,432,{s:11.5*k,c:soft});
+  txt(ctx,win?'1 G3P out':'G3P out: '+v.czOut,434,414,{s:13*k,w:700,c:ink});if(small)txt(ctx,'to build glucose and other sugars',434,432,{s:11.5*k,c:soft});
   // key
-  if(small){let x=12;const key=(col,label,ring)=>{ctx.beginPath();ctx.arc(x+6,430,5.5,0,6.29);if(ring){ctx.fillStyle=CZ.CARB;ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=2.2;ctx.stroke();}else{ctx.fillStyle=col;ctx.fill();}txt(ctx,label,x+16,434,{s:11.5*k,c:soft});ctx.font='400 '+11.5*k+'px '+FONT;x+=22+ctx.measureText(label).width+12;};
-    key(CZ.CARB,'carbon');key(CZ.NEW,'from CO₂');key(CZ.PHOS,'phosphate');x=12;ctx.beginPath();ctx.arc(x+6,410,5.5,0,6.29);ctx.fillStyle=CZ.CARB;ctx.fill();ctx.strokeStyle=CZ.HOT;ctx.lineWidth=2.2;ctx.stroke();txt(ctx,'green ring: energy added',x+16,414,{s:11.5*k,c:soft});}
+  if(small){let x=12;const key=(col,label)=>{ctx.beginPath();ctx.arc(x+6,430,5.5,0,6.29);ctx.fillStyle=col;ctx.fill();txt(ctx,label,x+16,434,{s:11.5*k,c:soft});ctx.font='400 '+11.5*k+'px '+FONT;x+=22+ctx.measureText(label).width+12;};
+    key(CZ.CARB,'carbon');key(CZ.NEW,'from CO₂');key(CZ.PHOS,'phosphate');ctx.beginPath();ctx.arc(18,410,5.5,0,6.29);ctx.fillStyle=CZ.CARB;ctx.fill();ctx.strokeStyle=CZ.HOT;ctx.lineWidth=2.2;ctx.stroke();txt(ctx,'green ring: energy added',28,414,{s:11.5*k,c:soft});}
   if(stalled)pill(ctx,p.dcmu||p.light*FILT[p.color]<3?'Stopped: no ATP or NADPH':p.co2<0.03?'Stopped: no CO₂':'Almost stopped',400,258,'#c8102e','#fff',13*k);
 }
-function czSay(sim){const s=sim.st,p=sim.p,hon=atLeast('honors'),st=czStep(sim.vis&&sim.vis.cz||0);
+function czSay(sim){const s=sim.st,p=sim.p,hon=atLeast('honors'),st=czStep(sim.vis&&sim.vis.czf||0);
   if(s.Exp/0.27<0.08)return '<b>The cycle has stopped.</b> It needs CO₂ from the air, and ATP and NADPH from the light reactions. Take one away and no sugar is made.';
-  return ['<b>Step 1: carbon enters.</b> The enzyme rubisco joins 3 CO₂ to 3 RuBP, a 5-carbon molecule. Each 6-carbon product splits right away, so you get 6 three-carbon molecules'+(hon?' (3-PGA). This is <b>carbon fixation</b>.':'.')+' The blue carbons came from the air.',
-    '<b>Step 2: energy is added.</b> 6 ATP and 6 NADPH from the light reactions turn the 6 '+(hon?'3-PGA':'three-carbon molecules')+' into 6 G3P, a 3-carbon sugar'+(hon?'. This is <b>reduction</b>':'')+'. The spent ADP and NADP⁺ go back to be recharged.',
-    '<b>Step 3: one G3P leaves.</b> Of the 6 G3P, 1 leaves the cycle. Two G3P build one glucose, so one glucose takes 6 CO₂.',
-    '<b>Step 4: RuBP is rebuilt.</b> The other 5 G3P (15 carbons) are rearranged into 3 RuBP (15 carbons), using 3 more ATP'+(hon?'. This is <b>regeneration</b>':'')+'. Now the cycle can take 3 more CO₂.'][st];}
+  return ['<b>Step 1: carbon enters.</b> The enzyme rubisco joins 3 CO₂ to 3 RuBP, a 5-carbon molecule. Each 6-carbon product splits right away, so you get 6 three-carbon molecules'+(hon?' (3-PGA). This is <b>carbon fixation</b>.':'.')+' Watch each blue carbon slide into a chain, then watch the chain snap in two.',
+    '<b>Step 2: energy is added.</b> 6 ATP and 6 NADPH from the light reactions turn the 6 '+(hon?'3-PGA':'three-carbon molecules')+' into 6 G3P, a 3-carbon sugar'+(hon?'. This is <b>reduction</b>':'')+'. Watch one ATP and one NADPH land on each molecule: it gets a green ring. The empty carriers go back to be recharged.',
+    '<b>Step 3: one G3P leaves.</b> Watch 1 of the 6 G3P drop out of the loop. Two G3P build one glucose, so one glucose takes 6 CO₂.',
+    '<b>Step 4: RuBP is rebuilt.</b> Watch the 15 carbons of the other 5 G3P move into 3 chains of 5: that is 3 RuBP. It costs 3 more ATP'+(hon?'. This is <b>regeneration</b>':'')+'. Now the cycle can take 3 more CO₂.'][st];}
 
 
 const SIM={
@@ -113,9 +135,10 @@ const SIM={
   scale:'Zoomed in on a slice of one chloroplast’s inner membrane, about 100 nanometers wide, roughly 1/800 the width of a human hair.',
   timeScale:1,dtMax:0.01,prewarm:60,sampleDt:0.1,window:40,unit:'s',chChange:4,chReveal:18,
   /* Dec 14, 2026 (Paul Stearman): Full lab is the whole picture with a zoom on the Calvin cycle; the variables are their own tab */
-  factors:{label:'Factors affecting photosynthesis',lab:['view'],labTitle:'View'},
+  factors:{label:'Factors affecting photosynthesis',lab:['view','czstep'],labTitle:'View'},
   controls:[
-    {id:'view',label:'Zoom',type:'seg',def:'whole',lvl:'bio',noTrial:true,options:[{v:'whole',l:'Whole view'},{v:'calvin',l:'Calvin cycle'}],help:'Zoom in on the Calvin cycle to follow the carbons through one round.'},
+    {id:'view',label:'Zoom',type:'seg',def:'whole',lvl:'bio',noTrial:true,options:[{v:'whole',l:'Whole view'},{v:'calvin',l:'Calvin cycle'}],help:'Zoom in on the Calvin cycle to follow every carbon through one round.'},
+    {id:'czstep',label:'Calvin cycle: play',type:'seg',def:'all',lvl:'bio',noTrial:true,options:[{v:'all',l:'Whole round'},{v:'1',l:'Step 1'},{v:'2',l:'Step 2'},{v:'3',l:'Step 3'},{v:'4',l:'Step 4'}],help:'Pick one step to replay it until it makes sense.',onChange(sim){if(sim.p.czstep!=='all'&&sim.p.view!=='calvin')BioLab.setValues(sim,{view:'calvin'});}},
     {id:'light',label:'Light intensity',type:'range',min:0,max:100,step:1,def:80,unit:'%',lvl:'bio'},
     {id:'co2',label:'CO₂ available',type:'range',min:0,max:1,step:0.05,def:0.6,unit:'',d:2,lvl:'bio',help:'Relative CO₂ in the stroma.'},
     {id:'color',label:'Light color',type:'seg',def:'white',lvl:'honors',options:[{v:'white',l:'White'},{v:'red',l:'Red'},{v:'blue',l:'Blue'},{v:'green',l:'Green'}]},
@@ -247,7 +270,7 @@ const SIM={
   terms:[{t:'Thylakoid',d:'A flattened membrane sac inside the chloroplast where the light reactions happen.'},{t:'Light reactions',d:'Use light to split water, release O₂ and make ATP and NADPH.'},{t:'Calvin cycle',d:'Uses ATP, NADPH and CO₂ to build sugar in the stroma.'},
     {lvl:'honors',t:'Photosystem',d:'A cluster of chlorophyll and proteins that captures light and excites electrons (PSII and PSI).'},{lvl:'honors',t:'Rubisco',d:'The enzyme that attaches CO₂ to RuBP, the first step of carbon fixation.'},{lvl:'honors',t:'G3P',d:'The 3-carbon sugar the Calvin cycle exports to build glucose.'},{lvl:'honors',t:'RuBP',d:'The 5-carbon molecule that picks up CO₂. The cycle rebuilds it every round.'},{lvl:'honors',t:'3-PGA',d:'The 3-carbon molecule made when rubisco adds CO₂ to RuBP. ATP and NADPH turn it into G3P.'},{lvl:'honors',t:'Carbon fixation',d:'Building carbon from CO₂ gas into a molecule the cell can use.'},
     {lvl:'ap',t:'Chemiosmosis',d:'Using an H⁺ gradient across a membrane to drive ATP synthase. Chloroplasts pump H⁺ into the lumen; mitochondria pump it into the intermembrane space.'},{lvl:'ap',t:'Cyclic electron flow',d:'Electrons from PSI cycle back to b6f, pumping H⁺ for extra ATP without making NADPH.'}],
-  about:'<p>Pools of ATP, NADPH, RuBP, 3-PGA and G3P are tracked as fractions of their maximum. Linear electron flow rises with absorbed light, I ÷ (I + 60), and slows when NADP⁺ runs out. Cyclic flow adds a little ATP. Each electron moves about 3 H⁺, ATP synthase makes 1 ATP per 3 H⁺, and it slows when ADP runs out. The Calvin cycle uses 2 ATP and 2 NADPH per CO₂ for reduction and 1 ATP per CO₂ to regenerate RuBP, exporting 1 G3P per 3 CO₂. Calvin enzymes double in speed per 10 °C and denature above about 38 °C.</p><p>O₂ and sugar rates are in model units scaled to realistic leaf values. The model leaves out photorespiration, stomata and the light-harvesting antenna. Green light is given a low absorption (15%), though leaves do absorb some green.</p><p><b>Calvin cycle close-up:</b> it replays one round of the cycle’s counts (3 CO₂ in, 9 ATP and 6 NADPH spent, 1 G3P out) at a speed set by the model’s sugar rate. It shows 4 stops, not the real 13 reactions. Only carbons and phosphates are drawn, and all 3 CO₂ are shown entering together; in a real chloroplast they enter one at a time.</p>',
+  about:'<p>Pools of ATP, NADPH, RuBP, 3-PGA and G3P are tracked as fractions of their maximum. Linear electron flow rises with absorbed light, I ÷ (I + 60), and slows when NADP⁺ runs out. Cyclic flow adds a little ATP. Each electron moves about 3 H⁺, ATP synthase makes 1 ATP per 3 H⁺, and it slows when ADP runs out. The Calvin cycle uses 2 ATP and 2 NADPH per CO₂ for reduction and 1 ATP per CO₂ to regenerate RuBP, exporting 1 G3P per 3 CO₂. Calvin enzymes double in speed per 10 °C and denature above about 38 °C.</p><p>O₂ and sugar rates are in model units scaled to realistic leaf values. The model leaves out photorespiration, stomata and the light-harvesting antenna. Green light is given a low absorption (15%), though leaves do absorb some green.</p><p><b>Calvin cycle close-up:</b> it replays one round of the cycle’s counts (3 CO₂ in, 9 ATP and 6 NADPH spent, 1 G3P out) at a speed set by the model’s sugar rate. It shows 4 stops, not the real 13 reactions. Only carbons and phosphates are drawn. Each carbon is tracked as its own ball; the real rearrangement in step 4 swaps carbons between sugars in a more complicated order.</p>',
   challenges:[
     {lvl:'bio',q:'You switch off the light. What happens to sugar (G3P) production?',choices:['It stops instantly, the moment light is gone','It keeps going for a few seconds, then stops','It speeds up, since the Calvin cycle runs in the dark'],correct:1,change:{light:0},changeText:'Light switched off',watch:'g3p',
      explain:'The Calvin cycle doesn’t need light directly. It runs on ATP and NADPH from the light reactions. In the dark it keeps going until the supply runs out, then stops.'},
