@@ -8,6 +8,62 @@
    name agencies and programs, never parties; no em dashes. */
 window.RAIDER_NEWS = [
  {
+  "id": "sei-whale-triples-iucn-2026",
+  "week": "2026-12-13",
+  "date": "2026-12-03",
+  "title": "Sei whales have tripled since whaling stopped, and are no longer listed as Endangered",
+  "summary": "The IUCN Red List moved the sei whale from Endangered to Vulnerable after its population rose from about 15,000 to about 45,000 mature whales since the mid-1970s, when whaling protections began.",
+  "numbers": [
+   "The IUCN Red List moved the sei whale from Endangered to Vulnerable on Dec 3, 2026 (<a href=\"https://www.bairdmaritime.com/work-boat-world/research-environment-training/population-of-one-of-the-worlds-most-elusive-whales-triple-following-protections\" target=\"_blank\" rel=\"noopener\">Reuters via Baird Maritime, Dec 3, 2026</a>).",
+   "The population has risen to around 45,000 mature individuals from about 15,000 in the mid-1970s (<a href=\"https://www.bairdmaritime.com/work-boat-world/research-environment-training/population-of-one-of-the-worlds-most-elusive-whales-triple-following-protections\" target=\"_blank\" rel=\"noopener\">Reuters via Baird Maritime, Dec 3, 2026</a>; <a href=\"https://www.downtoearth.org.in/amp/story/wildlife-biodiversity/sei-whale-rebounds-once-extinct-in-the-wild-arabian-oryx-edges-towards-recovery-iucn\" target=\"_blank\" rel=\"noopener\">Down To Earth, Dec 3, 2026</a>).",
+   "Sei whales gained international protection in areas like the North Pacific in 1975, and whaling was banned in most areas in the late 1970s (<a href=\"https://www.bairdmaritime.com/work-boat-world/research-environment-training/population-of-one-of-the-worlds-most-elusive-whales-triple-following-protections\" target=\"_blank\" rel=\"noopener\">Reuters via Baird Maritime, Dec 3, 2026</a>).",
+   "The population may still be 50 to 70 percent below its 1956 level (<a href=\"https://www.downtoearth.org.in/amp/story/wildlife-biodiversity/sei-whale-rebounds-once-extinct-in-the-wild-arabian-oryx-edges-towards-recovery-iucn\" target=\"_blank\" rel=\"noopener\">Down To Earth, Dec 3, 2026</a>).",
+   "Remaining threats include ship collisions, entanglement in fishing gear and plastic ingestion (<a href=\"https://www.downtoearth.org.in/amp/story/wildlife-biodiversity/sei-whale-rebounds-once-extinct-in-the-wild-arabian-oryx-edges-towards-recovery-iucn\" target=\"_blank\" rel=\"noopener\">Down To Earth, Dec 3, 2026</a>).",
+   "In the same update, the Arabian oryx moved from Vulnerable to Near Threatened, with more than 1,200 mature individuals estimated in the wild (<a href=\"https://www.downtoearth.org.in/amp/story/wildlife-biodiversity/sei-whale-rebounds-once-extinct-in-the-wild-arabian-oryx-edges-towards-recovery-iucn\" target=\"_blank\" rel=\"noopener\">Down To Earth, Dec 3, 2026</a>). The Red List now lists 50,633 species as threatened with extinction (<a href=\"https://www.bairdmaritime.com/work-boat-world/research-environment-training/population-of-one-of-the-worlds-most-elusive-whales-triple-following-protections\" target=\"_blank\" rel=\"noopener\">Reuters via Baird Maritime, Dec 3, 2026</a>)."
+  ],
+  "concept": {
+   "title": "Why big whales recover slowly",
+   "html": "Large whales are <b>K-selected</b>: they live a long time, start breeding late, and have one calf every few years. That gives them a small <b>intrinsic growth rate r</b>. Even with hunting stopped, a population growing at about 2% a year takes decades to triple. Compare a deer herd on an island, which can grow 20% or more a year. A small r also means a population is slow to bounce back if new threats, like ship strikes, add deaths. Growth also slows as a population nears its <b>carrying capacity K</b>, so steady exponential growth is only a first estimate."
+  },
+  "hook": {
+   "prompt": "Use the IUCN figures reported by Reuters and Down To Earth. Assume 50 years from 1975 to 2025.",
+   "parts": [
+    {
+     "label": "(a) By what factor did the number of mature sei whales grow, from 15,000 to 45,000?",
+     "answer": 3,
+     "tol": 0.01,
+     "unit": "times"
+    },
+    {
+     "label": "(b) What steady yearly growth rate would turn 15,000 into 45,000 in 50 years? Round to two decimals.",
+     "answer": 2.22,
+     "tol": 0.03,
+     "unit": "% per year"
+    },
+    {
+     "label": "(c) If 45,000 is 70% below the 1956 level, what was the 1956 population?",
+     "answer": 150000,
+     "tol": 1000,
+     "unit": "whales"
+    }
+   ],
+   "worked": "(a) 45,000 &divide; 15,000 = <b>3</b>. (b) Solve 15,000 &times; (1 + r)<sup>50</sup> = 45,000, so (1 + r) = 3<sup>1/50</sup> = 1.0222, or about <b>2.22% a year</b>. That is slow, typical of a long-lived animal. (c) 70% below means today is 30% of the old level: 45,000 &divide; 0.30 = <b>150,000</b>. With \"50% below\" it would be 90,000, so the 1956 level was likely 90,000 to 150,000."
+  },
+  "hides": "The counts are <b>estimates</b> for an animal that lives far offshore in deep water and is hard to survey, so 15,000 and 45,000 are rounded and uncertain. \"Mid-1970s\" and \"today\" are approximate, so the 50-year span is an assumption. Tripling is real progress, but the population may still be 50 to 70 percent below where it was in 1956, and ship strikes, fishing gear and plastic still kill whales.",
+  "evidence": "Moderate to strong: a formal IUCN Red List reassessment, read through a Reuters wire story and an Indian science outlet; the IUCN assessment itself was not opened. Growth rates here assume steady growth, which real populations do not follow exactly.",
+  "investigate": "Search the <a href=\"https://www.iucnredlist.org\" target=\"_blank\" rel=\"noopener\">IUCN Red List</a> for \"sei whale\" and \"Arabian oryx\". What is each one's population trend arrow, and what threats are listed?",
+  "related": [
+   {
+    "href": "index.html#popgrowth",
+    "label": "Population growth: deer on an island"
+   },
+   {
+    "href": "index.html#biodiversity",
+    "label": "Biodiversity sampling: the hula hoop lab"
+   }
+  ]
+ },
+ {
   "id": "namibia-trachoma-elimination-2026",
   "week": "2026-12-06",
   "date": "2026-12-02",
