@@ -213,7 +213,7 @@ const SIM={
   graphs:[{id:'o2',label:'O₂ released',lines:['o2']},{id:'g3p',label:'Sugar (G3P) made',lines:['g3p']},{id:'carriers',label:'ATP and NADPH supply',lvl:'honors',lines:['atp','nadph']},{id:'hg',label:'H⁺ gradient',lvl:'honors',lines:['hg']}],
   defaultGraph:'o2',
   initVis(sim){const v=sim.vis;v.e=[];v.h=[];v.tok=[];v.o2=[];v.co2=[];v.sug=[];v.acc={e:0,h:0,s:0,t:0,o:0,c:0,g:0};v.rot=0;v.wh=0;
-    v.lumen=[];for(let i=0;i<70;i++)v.lumen.push([20+Math.random()*760,320+Math.random()*112,Math.random()*6.28]);},
+    v.lumen=[];while(v.lumen.length<70){const q=[20+Math.random()*760,320+Math.random()*100,Math.random()*6.28];if(q[0]<175&&q[1]>390)continue;v.lumen.push(q);}}   /* kept off the water-splitting label and the bottom labels */,
   /* the zoom: the membrane view scales up around the Calvin wheel while the close-up opens from it */
   draw(sim,ctx,vdt,k,t){const v=sim.vis,now=performance.now(),dz=Math.min(0.1,(now-(v.zt||now))/1000),tz=sim.p.view==='calvin'?1:0;v.zt=now;
     if(v.zm===undefined||RM)v.zm=tz;else v.zm=tz>v.zm?Math.min(1,v.zm+dz*1.7):Math.max(0,v.zm-dz*1.7);
@@ -228,7 +228,7 @@ const SIM={
     ctx.fillStyle=PAL['cv-ims'];ctx.fillRect(0,298,800,152);ctx.fillStyle=PAL['cv-tail'];ctx.fillRect(0,226,800,72);
     ctx.strokeStyle=PAL['cv-head'];ctx.lineWidth=1.3;ctx.globalAlpha=.5;ctx.beginPath();for(let x=6;x<800;x+=11){ctx.moveTo(x-2,236);ctx.lineTo(x-2,256);ctx.moveTo(x+2,236);ctx.lineTo(x+2,256);ctx.moveTo(x-2,268);ctx.lineTo(x-2,288);ctx.moveTo(x+2,268);ctx.lineTo(x+2,288);}ctx.stroke();ctx.globalAlpha=1;
     ctx.fillStyle=PAL['cv-head'];for(let x=6;x<800;x+=11){ctx.beginPath();ctx.arc(x,231,5,0,6.29);ctx.fill();ctx.beginPath();ctx.arc(x,293,5,0,6.29);ctx.fill();}
-    txt(ctx,'STROMA',170,22,{s:12*k,w:700,c:PAL['cv-soft']});txt(ctx,hon?'THYLAKOID SPACE (LUMEN)':'INSIDE THE THYLAKOID',12,442,{s:12*k,w:700,c:PAL['cv-soft']});
+    txt(ctx,'STROMA',345,22,{s:12*k,w:700,c:PAL['cv-soft']});txt(ctx,hon?'THYLAKOID SPACE (LUMEN)':'INSIDE THE THYLAKOID',12,442,{s:12*k,w:700,c:PAL['cv-soft']});
     // light rays
     const I=p.light*FILT[p.color]/100,lc=LIGHTC[p.color];
     if(p.light>0){[[95,210],[400,210]].forEach((tg,j)=>{const sx=tg[0]-110,sy=-10;ctx.strokeStyle=lc+clamp(0.15+I*0.75,0,0.9)+')';ctx.lineWidth=3;
@@ -253,7 +253,7 @@ const SIM={
     ctx.fillStyle='#8e1023';ctx.fillRect(636,206,8,28);[[624,196],[640,190],[656,196]].forEach((q,i)=>{ctx.fillStyle=i===1?'#e0455f':'#b5122d';ctx.beginPath();ctx.arc(q[0],q[1],12,0,6.29);ctx.fill();});
     txt(ctx,'ATP synthase',640,312,{s:11.5*k,w:600,a:'center'});  /* below the membrane: above it collided with the Calvin labels */
     // water splitting
-    txt(ctx,'2 H₂O → O₂ + 4 H⁺',96,342,{s:12*k,w:600,a:'center'});
+    txt(ctx,'2 H₂O → O₂ + 4 H⁺',96,408,{s:12*k,w:600,a:'center'});
     if(p.dcmu){ctx.strokeStyle='#d32f2f';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(150,246);ctx.lineTo(176,278);ctx.moveTo(176,246);ctx.lineTo(150,278);ctx.stroke();pill(ctx,'DCMU',163,214,'#d32f2f','#fff',12*k);}
     // ATP / NADPH supply gauges
     [['ATP',s.A,PAL['cv-atp'],455],['NADPH',s.N,PAL['s5'],530]].forEach(g=>{const x=g[3];ctx.fillStyle=PAL['card'];rr(ctx,x,34,36,92,6);ctx.fill();ctx.strokeStyle=PAL['line'];ctx.lineWidth=1;rr(ctx,x,34,36,92,6);ctx.stroke();
@@ -267,17 +267,17 @@ const SIM={
     if(k<1.3)txt(ctx,'sugar made: '+(s.sugar).toFixed(1),790,188,{s:12*k,w:600,a:'right'});
     // particles at rates from the model
     v.acc.e+=s.Je*0.9*vdt;while(v.acc.e>=1){v.acc.e--;v.e.push({d:0});}
-    v.acc.h+=(3*s.Je+2*s.Jc)*0.25*vdt;while(v.acc.h>=1){v.acc.h--;const x=R()<.4?96+R()*30-15:263+R()*20-10;v.h.push({x,y:x<150?318:200,vy:x<150?40:120,end:x<150?380:340});}
+    v.acc.h+=(3*s.Je+2*s.Jc)*0.25*vdt;while(v.acc.h>=1){v.acc.h--;const x=R()<.4?96+R()*30-15:263+R()*20-10;v.h.push({x,y:x<150?318:200,vy:x<150?40:120,end:x<150?372:340});}
     v.acc.s+=s.Rs*0.05*vdt;while(v.acc.s>=1){v.acc.s--;v.h.push({x:640,y:330,vy:-110,end:200});}
-    v.acc.o+=s.o2*1.4*vdt;while(v.acc.o>=1){v.acc.o--;v.o2.push({x:96,y:350,life:2.5});}
-    v.acc.t+=s.Red*1.1*vdt;while(v.acc.t>=1){v.acc.t--;v.tok.push({x:640,y:184,tx:W.x-W.r,ty:W.y+20,l:'ATP',c:PAL['cv-atp'],life:1.6});v.tok.push({x:523,y:176,tx:W.x-W.r,ty:W.y+36,l:'NADPH',c:PAL['s5'],life:1.6});}
+    v.acc.o+=s.o2*1.4*vdt;while(v.acc.o>=1){v.acc.o--;v.o2.push({x:80,y:346,life:2.5});}
+    v.acc.t+=s.Red*1.1*vdt;while(v.acc.t>=1){v.acc.t--;v.tok.push({x:640,y:184,tx:W.x-W.r,ty:W.y+20,l:'ATP',c:PAL['cv-atp'],life:1.6});v.tok.push({x:556,y:186,tx:W.x-W.r,ty:W.y+36,l:'NADPH',c:PAL['s5'],life:1.6});}
     v.acc.c+=s.F*0.8*vdt;while(v.acc.c>=1){v.acc.c--;v.co2.push({x:800,y:W.y+8+R()*30,life:2});}
     v.acc.g+=s.Exp*3*vdt;while(v.acc.g>=1){v.acc.g--;v.sug.push({x:W.x+W.r,y:W.y-20,life:2.2});}
     v.e.forEach(e=>{e.d+=200*vdt;const q=EPATH.at(e.d);ctx.fillStyle=PAL['cv-e'];ctx.strokeStyle=PAL['cv-estroke'];ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(q[0],q[1],4.4,0,6.29);ctx.fill();ctx.stroke();});
     v.e=v.e.filter(e=>e.d<EPATH.L);
     v.h.forEach(h=>{h.y+=h.vy*vdt;ctx.fillStyle=PAL['cv-h'];ctx.beginPath();ctx.arc(h.x,h.y,4,0,6.29);ctx.fill();});
     v.h=v.h.filter(h=>h.vy>0?h.y<h.end:h.y>h.end);
-    v.o2.forEach(o=>{o.life-=vdt;o.x-=30*vdt;o.y+=10*vdt;ctx.globalAlpha=clamp(o.life,0,1);txt(ctx,'O₂',o.x,o.y,{s:12*k,w:700,c:PAL['s2']});});
+    v.o2.forEach(o=>{o.life-=vdt;o.x-=24*vdt;o.y+=6*vdt;ctx.globalAlpha=clamp(o.life,0,1);txt(ctx,'O₂',o.x,o.y,{s:12*k,w:700,c:PAL['s2']});});
     v.tok.forEach(o=>{o.life-=vdt;o.x+=(o.tx-o.x)*Math.min(1,vdt*2);o.y+=(o.ty-o.y)*Math.min(1,vdt*2);ctx.globalAlpha=clamp(o.life,0,1);ctx.fillStyle=o.c;ctx.beginPath();ctx.arc(o.x,o.y,5,0,6.29);ctx.fill();});  /* dots in the bar colors; words on moving tokens piled up (Nov 18) */
     v.co2.forEach(o=>{o.life-=vdt;o.x+=((W.x+W.r)-o.x)*Math.min(1,vdt*1.8);ctx.globalAlpha=clamp(o.life,0,1);txt(ctx,'CO₂',o.x,o.y,{s:11*k,w:700,c:PAL['cv-soft'],a:'center'});});
     v.sug.forEach(o=>{o.life-=vdt;o.x+=20*vdt;o.y-=26*vdt;ctx.globalAlpha=clamp(o.life,0,1);ctx.fillStyle=PAL['s4'];ctx.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3;i?ctx.lineTo(o.x+Math.cos(a)*7,o.y+Math.sin(a)*7):ctx.moveTo(o.x+7,o.y);}ctx.closePath();ctx.fill();});

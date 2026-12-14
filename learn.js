@@ -1514,7 +1514,7 @@ photo: {
 });
 
 /* chloroplast inset: a whole chloroplast with grana, about 5 µm, and where this slice comes from */
-function ceChloroInset(ctx,k){const x=18,y=18,w=300,h=128;ctx.save();H.rr(ctx,x,y,w,h,9);ctx.fillStyle=PAL['cv-sol'];ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#c8102e';ctx.stroke();
+function ceChloroInset(ctx,k){ctx.font='400 '+11*k+'px '+H.FONT;const x=18,y=18,w=Math.max(300,168+ctx.measureText('membrane ≈ 7 nm thick').width+14),h=128;ctx.save();H.rr(ctx,x,y,w,h,9);ctx.fillStyle=PAL['cv-sol'];ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#c8102e';ctx.stroke();
   const cx=x+90,cy=y+68;ctx.beginPath();ctx.ellipse(cx,cy,66,36,0,0,6.29);ctx.fillStyle='#cfe8b8';ctx.fill();ctx.strokeStyle='#4f8a3a';ctx.lineWidth=2;ctx.stroke();
   for(let g=0;g<5;g++){const gx=cx-44+g*22,gy=cy+(g%2?6:-6);for(let d=0;d<5;d++){ctx.fillStyle='#2f7a2f';H.rr(ctx,gx-8,gy-12+d*5,16,4,2);ctx.fill();}}
   ctx.strokeStyle='#c8102e';ctx.lineWidth=2;ctx.strokeRect(cx+22-10,cy-18,20,8);ctx.restore();
@@ -1524,7 +1524,7 @@ function ceMitoInset(ctx,k){const sz=11*k,gap=Math.max(18,sz*1.45);ctx.font='700
   ctx.beginPath();ctx.moveTo(cx-54,cy);for(let i=0;i<=10;i++){const xx=cx-54+i*10.8;ctx.lineTo(xx,cy+(i%2?-18:18));}ctx.strokeStyle='#c97b4a';ctx.lineWidth=2;ctx.stroke();
   ctx.strokeStyle='#c8102e';ctx.lineWidth=2;ctx.strokeRect(cx-4,cy-24,12,10);ctx.restore();
   const ty=y+(h-gap*4)/2+sz*0.85;H.txt(ctx,'Mitochondrion ≈ 1–2 µm',x+156,ty,{s:sz,w:700});H.txt(ctx,'Folded inner membrane',x+156,ty+gap,{s:sz});H.txt(ctx,'Red box: this slice,',x+156,ty+gap*2,{s:sz,c:'#c8102e',w:700});H.txt(ctx,'membrane ≈ 7 nm thick',x+156,ty+gap*3,{s:sz,c:'#c8102e'});}
-const CLC=(sim,ctx,k,L,o)=>ceCard(ctx,k,330,300,455,L,o);
+const CLC=(sim,ctx,k,L,o)=>ceCard(ctx,k,330,k<1.3?346:300,455,L,o);   /* below the 'ATP synthase' label on a laptop */
 const RSC=(sim,ctx,k,L,o)=>ceCard(ctx,k,190,6,440,L,o);
 const GLC=(sim,ctx,k,L,o)=>ceCard(ctx,k,12,350,336,L,o);
 /* ---------- Glycolysis close-up: the molecule itself (Dec 13, 2026) ----------
@@ -1646,13 +1646,13 @@ chloroplast: {
   matters: 'This one membrane makes the oxygen in every breath you take and the sugar at the bottom of every food chain. It also explains how some weed killers work and why lawns slow down on hot, dry afternoons.',
   question: 'On a hot, dry afternoon a plant closes its leaf pores, which shuts out CO₂, while the sun is still bright. Does the leaf keep splitting water and releasing oxygen?',
   startKey: 'where', startRun: true, startSpeed: 0.5,
-  startOverlay(sim,ctx,LH,k){ceChloroInset(ctx,k);tag(ctx,'Stroma (inside the chloroplast)',225,165,k,{s:12,hi:true});tag(ctx,'Thylakoid space',200,430,k,{s:12,hi:true});},
+  startOverlay(sim,ctx,LH,k){ceChloroInset(ctx,k);tag(ctx,'Stroma (inside the chloroplast)',225,165,k,{s:12,hi:true});tag(ctx,'Thylakoid space',400,424,k,{s:12,hi:true});},
   steps: [
-    { key: 'where', title: 'A slice of a chloroplast', set: {}, fresh: true, speed: 0.5, focus: [0,190,800,130],
+    { key: 'where', title: 'A slice of a chloroplast', set: {}, fresh: true, speed: 0.5, focus: [0,175,800,151],
       see: 'The inset is a whole chloroplast, about 5 µm long. The red box is the slice drawn here: a <b>thylakoid</b> membrane (Greek for “sac-like”), 7 nm thick.',
       why: 'Light is caught in this membrane. Sugar is built in the fluid above it, the <b>stroma</b> (Greek for “bed”).',
       overlay(sim,ctx,LH,k){ceChloroInset(ctx,k);} },
-    { key: 'water', title: 'Light splits water: the oxygen you breathe', speed: 0.3, focus: [40,186,110,174],
+    { key: 'water', title: 'Light splits water: the oxygen you breathe', speed: 0.3, focus: [28,178,138,244],
       see: 'Light hits a cluster of chlorophyll called <b>photosystem II</b> (numbered in the order they were discovered, not the order they work). A small blue O₂ appears as water is split.',
       why: 'Light knocks electrons out of chlorophyll, and splitting water replaces them. Every O₂ a plant releases comes from water.',
       overlay(sim,ctx,LH,k){CLC(sim,ctx,k,[['2 H₂O → O₂ + 4 H⁺ + 4 e⁻',{s:14,w:800}],['O₂ released now: '+f1(phM(sim,'o2')),{w:800,c:CE_GREEN}]]);} },
@@ -1660,15 +1660,15 @@ chloroplast: {
       see: { bio: 'Yellow electrons hop along a chain of proteins, and pink H⁺ are pushed into the space below. The H⁺ <b>gradient</b> (high on one side, low on the other) climbs.', honors: 'Yellow electrons hop from PSII to PQ to b6f, and pink H⁺ are pushed into the space below. The H⁺ <b>gradient</b> (high on one side, low on the other) climbs.' },
       why: 'Each hop releases a little energy, which pumps H⁺, like charging a battery.',
       overlay(sim,ctx,LH,k){CLC(sim,ctx,k,[['Electron energy → pumping H⁺',{s:14,w:800}],['H⁺ gradient: '+Math.round(phM(sim,'hg'))+'%',{w:800,c:'#b0306a'}]]);} },
-    { key: 'psi', title: 'Photosystem I makes NADPH', speed: 0.3, focus: [355,155,200,165],
+    { key: 'psi', title: 'Photosystem I makes NADPH', speed: 0.3, focus: [350,152,216,170],
       see: 'Light hits <b>photosystem I</b> and re-energizes the electrons. The purple <b>NADPH</b> bar fills: NADPH is a carrier loaded with energetic electrons (NADP⁺ is the empty one).',
       why: 'The Calvin cycle needs NADPH to build sugar. It is the plant’s cousin of NADH, with an extra P for phosphate.',
       overlay(sim,ctx,LH,k){CLC(sim,ctx,k,[['Light again at PSI → NADPH',{s:14,w:800}],['NADPH supply: '+Math.round(phM(sim,'nadph'))+'%',{w:800,c:'#6a3fb5'}]]);} },
-    { key: 'atp', title: 'ATP synthase: H⁺ flows back, ATP is made', speed: 0.3, focus: [600,155,80,180],
+    { key: 'atp', title: 'ATP synthase: H⁺ flows back, ATP is made', speed: 0.3, focus: [588,155,104,172],
       see: 'H⁺ flow back up through a spinning protein, <b>ATP synthase</b> (“synthase” means maker), and the green ATP bar fills.',
       why: 'ATP synthase is the only way through. The flow turns it like a water wheel, adding phosphate to ADP.',
       overlay(sim,ctx,LH,k){CLC(sim,ctx,k,[['H⁺ flow → ATP',{s:14,w:800}],['ATP supply: '+Math.round(phM(sim,'atp'))+'%',{w:800,c:CE_GREEN}]]);} },
-    { key: 'calvin', title: 'The Calvin cycle spends them to make sugar', speed: 0.5, focus: [[440,20,140,140],[600,20,200,160]],
+    { key: 'calvin', title: 'The Calvin cycle spends them to make sugar', speed: 0.5, focus: [[440,20,140,132],[600,8,200,188]],
       see: 'In the stroma a loop of reactions turns: the <b>Calvin cycle</b>, named for Melvin Calvin, who worked it out. CO₂ goes in, ATP and NADPH drop, sugar climbs.',
       why: 'An enzyme, <b>rubisco</b>, grabs CO₂, and ATP and NADPH power turning it into sugar. Rubisco may be Earth’s most common protein.',
       overlay(sim,ctx,LH,k){CLC(sim,ctx,k,[['CO₂ + ATP + NADPH → sugar (G3P)',{s:14,w:800}],['CO₂ fixed: '+f1(phM(sim,'fix'))+'    Sugar made: '+f1(phM(sim,'g3p')),{w:800,c:CE_GREEN}]]);} },
