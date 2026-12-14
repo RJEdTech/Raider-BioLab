@@ -1527,6 +1527,111 @@ function ceMitoInset(ctx,k){const sz=11*k,gap=Math.max(18,sz*1.45);ctx.font='700
 const CLC=(sim,ctx,k,L,o)=>ceCard(ctx,k,330,300,455,L,o);
 const RSC=(sim,ctx,k,L,o)=>ceCard(ctx,k,190,6,440,L,o);
 const GLC=(sim,ctx,k,L,o)=>ceCard(ctx,k,12,350,336,L,o);
+/* ---------- Glycolysis close-up: the molecule itself (Dec 13, 2026) ----------
+   Jason: "so students can see the glucose molecule, how it is broken."
+   A ball-and-stick model drawn in a panel beside the cell, driven by the same glucose clock as the colored balls,
+   so the close-up and the cell picture always show the same moment. Carbons are numbered 1 to 6 and keep the
+   colors of the balls. Geometry: beta-D-glucose as a chair ring (bond lengths in angstroms: C–C 1.5, C–O 1.4, C–H 1.1),
+   then the open chain, then two pyruvates (CH3–CO–COO). Simplified on purpose: enzymes do this in ten small steps,
+   and hydrogens are shown only on the first screen. The CO2 that leaves each pyruvate is its carboxyl carbon
+   (glucose carbons 3 and 4), as in the real pathway. */
+const GM=(()=>{
+  const CCg=['#d1495b','#e39b2d','#4f9a6a','#00798c','#30638e','#8e5572'];
+  const add=(a,b,s)=>{s=s==null?1:s;return [a[0]+b[0]*s,a[1]+b[1]*s,a[2]+b[2]*s];};
+  const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+  const sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);},seg=(f,a,b)=>sm((f-a)/(b-a));
+  const sg=i=>(i%2?-1:1),rad=i=>{const a=i*Math.PI/3;return [Math.cos(a),0,Math.sin(a)];},slot=i=>add([0,sg(i)*.25,0],rad(i),1.45);
+  /* ring form */
+  const RG={};for(let i=0;i<5;i++)RG['C'+i]=slot(i);RG.O4=slot(5);
+  for(let i=0;i<4;i++)RG['O'+i]=add(add(slot(i),rad(i),1.4),[0,sg(i)*.22,0]);
+  RG.C5=add(add(slot(4),rad(4),1.5),[0,.3,0]);RG.O5=add(RG.C5,[-1.15,.75,-.35]);
+  const HY={};for(let i=0;i<5;i++)HY['c'+i]=add(add(slot(i),[0,sg(i)*1.09,0]),rad(i),.12);
+  HY.c5a=add(RG.C5,[.55,-.85,.35]);HY.c5b=add(add(RG.C5,rad(4),.95),[0,-.3,0]);
+  for(let i=0;i<4;i++)HY['o'+i]=add(add(RG['O'+i],rad(i),.55),[0,-sg(i)*.75,0]);HY.o5=add(RG.O5,[-.7,.6,0]);
+  const HB=[['c0','C0'],['c1','C1'],['c2','C2'],['c3','C3'],['c4','C4'],['c5a','C5'],['c5b','C5'],['o0','O0'],['o1','O1'],['o2','O2'],['o3','O3'],['o5','O5']];
+  /* open chain, then two pyruvates */
+  const CH={};for(let i=0;i<6;i++){CH['C'+i]=[(i-2.5)*1.3,sg(i)*.38,0];CH['O'+i]=add(CH['C'+i],[0,sg(i)*1.35,-sg(i)*.45]);}
+  const PY={};for(let i=0;i<6;i++){const dx=i<3?-1.5:1.5;PY['C'+i]=add(CH['C'+i],[dx,0,0]);PY['O'+i]=add(CH['O'+i],[dx,0,0]);}
+  PY.O2=add(PY.C2,[.2,1.25,0]);PY.O0=add(PY.C2,[1.2,-.35,0]);PY.O3=add(PY.C3,[-.2,-1.25,0]);PY.O5=add(PY.C3,[-1.2,.35,0]);
+  const KEYS=['C0','C1','C2','C3','C4','C5','O0','O1','O2','O3','O4','O5'];
+  const pose=(A,B,t)=>{const o={};KEYS.forEach(q=>o[q]=mix(A[q],B[q],t));return o;};
+  const co2=(P,c,oa,ob,to,t)=>{P[c]=mix(P[c],to,t);P[oa]=mix(P[oa],add(to,[-1.16,0,0]),t);P[ob]=mix(P[ob],add(to,[1.16,0,0]),t);};
+  const BR=[['C0','C1'],['C1','C2'],['C2','C3'],['C3','C4'],['C4','O4'],['O4','C0'],['C4','C5'],['C5','O5'],['C0','O0'],['C1','O1'],['C2','O2'],['C3','O3']];
+  const BC=[['C0','C1'],['C1','C2'],['C2','C3'],['C3','C4'],['C4','C5'],['C0','O0'],['C1','O1'],['C2','O2'],['C3','O3'],['C4','O4'],['C5','O5']];
+  const BP=[['C0','C1'],['C1','C2'],['C3','C4'],['C4','C5'],['C1','O1'],['C2','O2'],['C2','O0'],['C3','O3'],['C3','O5'],['C4','O4']];
+  const BA=[['C0','C1'],['C4','C5'],['C1','O1'],['C4','O4']]; // what is left after each pyruvate loses a CO2
+  const COB=[['C2','O2'],['C2','O0'],['C3','O3'],['C3','O5']];
+  /* build the scene for one step: atoms {el,p,ci,al}, bonds, tilt, caption lines, small labels */
+  function scene(key,age,S){
+    const s={P:null,bonds:[],H:0,ph:null,tilt:.22,cap:[],lab:[],x:[]};
+    const pyOff=(P,t)=>{co2(P,'C2','O2','O0',[-2.7,2.35,0],t);co2(P,'C3','O3','O5',[2.7,2.35,0],t);};
+    if(key==='arrive'){s.P=RG;s.bonds=BR;s.H=1;s.tilt=1.02;s.cap=['Glucose, C₆H₁₂O₆: about 1 nanometer across.','A model of measured atom positions. Atoms have no real color.'];}
+    else if(key==='invest'){const f=seg(age,1.15,1.5);s.P=RG;s.bonds=BR;s.tilt=1.02;
+      s.ph=[mix([-5.2,3.4,0],add(RG.O0,rad(0),1.55),f),mix([5.2,3.4,0],add(RG.O5,[-1.45,.35,-.3]),f)];s.phB=f>=1;
+      s.cap=[f<1?'Two phosphates (P) come off 2 ATP…':'A phosphate (P) from ATP is now on each end.','Hydrogens are hidden from here on.'];}
+    else if(key==='payoff'){const a=seg(age,2,2.7),b=seg(age,2.75,3.3),c=seg(age,3.3,3.7),d=seg(age,3.8,4.6);
+      const P=a<1?pose(RG,CH,a):pose(pose(CH,PY,b),PY,0);if(a>=1&&b>=1){['O0','O2','O3','O5'].forEach(q=>{});}
+      if(a>=1){const Q=pose(CH,PY,b);['C0','C1','C2','C3','C4','C5','O1','O4'].forEach(q=>P[q]=Q[q]);
+        const dxA=[-1.5*b,0,0],dxB=[1.5*b,0,0];P.O0=mix(add(CH.O0,dxA),PY.O0,d);P.O2=mix(add(CH.O2,dxA),PY.O2,d);P.O3=mix(add(CH.O3,dxB),PY.O3,d);P.O5=mix(add(CH.O5,dxB),PY.O5,d);}
+      s.P=P;s.tilt=1.02+(.22-1.02)*a;s.bonds=a<.5?BR:(b<=0?BC:(d<.5?BC.filter(q=>!(q[0]==='C2'&&q[1]==='C3')):BP));
+      const pa0=mix(add(RG.O0,rad(0),1.55),add(CH.O0,[-1.35,.55,0]),a),pb0=mix(add(RG.O5,[-1.45,.35,-.3]),add(CH.O5,[1.35,-.55,0]),a);
+      s.ph=[mix(add(pa0,[-1.5*b,0,0]),[-4.6,2.7,0],c),mix(add(pb0,[1.5*b,0,0]),[4.6,2.7,0],c)];s.phB=c<=0;s.phA=1-.75*c;s.phTo=c>.3;
+      if(b>0&&b<1)s.x.push([0,0,0]);
+      s.cap=a<1?['The ring opens into a chain of 6 carbons.','']:d<1&&c<1?['The chain snaps between carbons 3 and 4.','']:['Two pyruvates, 3 carbons each.','The phosphates went onto ADP to make ATP.'];
+      if(d>=1){s.lab.push(['pyruvate',PY.C1[0],-2.3],['pyruvate',PY.C4[0],-2.3]);}}
+    else if(key==='pyruvate'||key==='noo2'||key==='muscle'){const t=key==='pyruvate'?seg(age,5.6,6.4):key==='noo2'?seg(age,5.6,6.4):0;const P=pose(PY,PY,0);pyOff(P,t);s.P=P;
+      s.bonds=(t<=0?BP:BA.concat(COB));
+      if(t>.5)s.lab.push(['CO₂',-2.7,3.25],['CO₂',2.7,3.25]);
+      if(key==='pyruvate'){s.cap=t<1?['Each pyruvate has 3 carbons.','Watch the end carbon and its two oxygens.']:['The end carbon left with 2 oxygens: CO₂.','2 carbons are left in each piece.'];}
+      else if(key==='noo2'){s.cap=t<1?['No oxygen: the two pyruvates stay outside.','']:['Each lost a CO₂. What is left is alcohol.','That CO₂ makes the bubbles in bread dough.'];if(t>=1)s.lab.push(['alcohol (ethanol)',PY.C1[0]-.3,-2.3],['alcohol (ethanol)',PY.C4[0]+.3,-2.3]);}
+      else{s.cap=['In muscle, each pyruvate becomes lactate.','Same 3 carbons. No CO₂ comes off.'];s.lab.push(['→ lactate',PY.C1[0],-2.3],['→ lactate',PY.C4[0],-2.3]);}}
+    else if(key==='krebs'){const t0=seg(age,6.9,7.5),t1=seg(age,8.1,8.7),t2=seg(age,9.1,9.7);const P=pose(PY,PY,0);pyOff(P,1);
+      // the two CO2 from the last step drift out of view; four extra oxygens (from water) join the last carbons
+      const X={X0:add(P.C0,[-.9,.9,0]),X1:add(P.C0,[-.9,-.9,0]),X2:add(P.C5,[.9,.9,0]),X3:add(P.C5,[.9,-.9,0]),X4:add(P.C1,[.3,-1.2,0]),X5:add(P.C4,[-.3,1.2,0])};
+      const G=[[-2.3,1.45,0],[2.3,1.45,0],[-2.3,-1.05,0],[2.3,-1.05,0]];
+      const tri=(c,oa,ob,to,t,src)=>{src[c]=mix(src[c],to,t);src[oa]=mix(src[oa],add(to,[-1.16,0,0]),t);src[ob]=mix(src[ob],add(to,[1.16,0,0]),t);};
+      const A=Object.assign({},P,X);tri('C0','X0','X1',G[0],t1,A);tri('C5','X2','X3',G[1],t1,A);tri('C1','O1','X4',G[2],t2,A);tri('C4','O4','X5',G[3],t2,A);
+      s.P=A;s.hide={C2:1,O2:1,O0:1,C3:1,O3:1,O5:1};s.xa={X0:t1,X1:t1,X2:t1,X3:t1,X4:t2,X5:t2};
+      s.bonds=[['C1','O1'],['C4','O4']].concat(t1<=0?[['C0','C1'],['C4','C5']]:[['C0','X0'],['C0','X1'],['C5','X2'],['C5','X3']]).concat(t2>0?[['C1','X4'],['C4','X5']]:[]);
+      const n=(t1>=1?2:0)+(t2>=1?2:0);
+      s.cap=n===0?['4 carbons are left, in two pieces.','The cycle takes them off one at a time.']:n===2?['2 more carbons have left as CO₂.','The extra oxygen atoms come from water.']:['All 6 carbons are now CO₂.','The sugar is gone. Its energy rides on the carriers.'];}
+    return s;}
+  const COL={O:'#c8281e',H:'#f4f4f4',P:'#e08a14'};
+  function draw(sim,ctx,k,key,B){const st=sim.st,g=st&&st.gl&&st.gl[0];if(!g)return;const age=st.time-g.t0,sc=scene(key,age);if(!sc.P)return;
+    const kk=Math.min(k,1.5),S=Math.min(B.w/13.6,(B.h-(58+24*(kk-1)))/7.4)*(1-.24*Math.max(0,sc.tilt-.22)/.8),cx=B.x+B.w/2,cy=B.y+B.h/2-6;
+    ctx.save();H.rr(ctx,B.x,B.y,B.w,B.h,12);ctx.fillStyle=PAL['card'];ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=PAL['line'];ctx.stroke();ctx.restore();
+    H.txt(ctx,'CLOSE-UP',B.x+12,B.y+19,{s:11.5*kk,w:700,c:PAL['cv-soft']});
+    const th=.5*Math.sin(performance.now()/1000*.5),ct=Math.cos(th),sn=Math.sin(th),tc=Math.cos(sc.tilt),ts=Math.sin(sc.tilt);
+    const pr=p=>{const x=p[0]*ct+p[2]*sn,z=-p[0]*sn+p[2]*ct,y=p[1]*tc-z*ts,zz=p[1]*ts+z*tc;return {x:cx+x*S,y:cy-y*S,z:zz};};
+    const items=[],Q={};
+    const atom=(id,el,p,ci,al)=>{if(al<=0)return;const q=pr(p);Q[id]=q;items.push({z:q.z,t:'a',q,el,ci,al});};
+    for(let i=0;i<6;i++)if(!(sc.hide&&sc.hide['C'+i]))atom('C'+i,'C',sc.P['C'+i],i,1);
+    for(let i=0;i<6;i++)if(!(sc.hide&&sc.hide['O'+i]))atom('O'+i,'O',sc.P['O'+i],-1,1);
+    if(sc.xa)Object.keys(sc.xa).forEach(q=>atom(q,'O',sc.P[q],-1,sc.xa[q]));
+    if(sc.H)Object.keys(HY).forEach(q=>atom('h'+q,'H',HY[q],-1,1));
+    if(sc.ph)sc.ph.forEach((p,i)=>atom('P'+i,'P',p,-1,sc.phA==null?1:sc.phA));
+    const bond=(a,b,al)=>{const A=Q[a],Bq=Q[b];if(A&&Bq)items.push({z:(A.z+Bq.z)/2-.01,t:'b',A,B:Bq,al:al==null?1:al});};
+    sc.bonds.forEach(q=>bond(q[0],q[1]));if(sc.H)HB.forEach(q=>bond('h'+q[0],q[1]));
+    if(sc.ph&&sc.phB){bond('P0','O0');bond('P1','O5');}
+    items.sort((a,b)=>a.z-b.z);ctx.save();H.rr(ctx,B.x+2,B.y+26*kk,B.w-4,B.h-28*kk,10);ctx.clip();
+    const RAD={C:.42,O:.35,H:.2,P:.48};
+    items.forEach(it=>{ctx.save();ctx.globalAlpha=it.al;
+      if(it.t==='b'){ctx.strokeStyle='#8b9099';ctx.lineWidth=Math.max(2.5,S*.15);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(it.A.x,it.A.y);ctx.lineTo(it.B.x,it.B.y);ctx.stroke();}
+      else{const r=RAD[it.el]*S,c=it.el==='C'?CCg[it.ci]:COL[it.el],q=it.q;const gr=ctx.createRadialGradient(q.x-r*.35,q.y-r*.4,r*.1,q.x,q.y,r);gr.addColorStop(0,'#fff');gr.addColorStop(.28,c);gr.addColorStop(1,c);
+        ctx.fillStyle=c;ctx.beginPath();ctx.arc(q.x,q.y,r,0,6.29);ctx.fill();ctx.globalAlpha=it.al*.55;ctx.fillStyle=gr;ctx.fill();ctx.globalAlpha=it.al;ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1;ctx.stroke();
+        if(it.el!=='H')H.txt(ctx,it.el==='C'?String(it.ci+1):it.el,q.x,q.y+.5,{s:Math.max(9,r*1.05),w:800,c:'#fff',a:'center',b:'middle'});}
+      ctx.restore();});
+    ctx.restore();
+    (sc.x||[]).forEach(p=>{const q=pr(p);ctx.save();ctx.strokeStyle='#c8102e';ctx.lineWidth=3;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(q.x,q.y-S*1.6);ctx.lineTo(q.x,q.y+S*1.6);ctx.stroke();ctx.restore();});
+    if(sc.phTo&&sc.ph)sc.ph.forEach((p,i)=>{const q=pr(p);H.txt(ctx,'→ ATP',q.x+(i?-1:1)*S*.9,q.y+S*.05,{s:11.5*kk,w:700,c:'#1b7a3a',a:i?'right':'left',b:'middle'});});
+    sc.lab.forEach(l=>{const q=pr([l[1],0,0]);H.txt(ctx,l[0],q.x,cy-l[2]*S,{s:12*kk,w:700,a:'center',b:'middle',c:PAL['cv-ink']});});
+    const ck=Math.min(kk,1.18),cy0=B.y+B.h-(sc.cap[1]?30:18)*ck;
+    H.txt(ctx,sc.cap[0],cx,cy0,{s:12.5*ck,w:700,a:'center',b:'middle'});if(sc.cap[1])H.txt(ctx,sc.cap[1],cx,cy0+16*ck,{s:11.5*ck,a:'center',b:'middle',c:PAL['cv-soft']});
+    // key
+    const ky=B.y+19,kx=B.x+B.w-12;ctx.save();let x=kx;[['hydrogen',COL.H,sc.H],['oxygen',COL.O,1],['carbon 1–6','#30638e',1]].forEach(q=>{if(!q[2])return;ctx.font='400 '+11*kk+'px '+H.FONT;const w=ctx.measureText(q[0]).width;H.txt(ctx,q[0],x,ky,{s:11*kk,a:'right',c:PAL['cv-soft']});x-=w+9*kk;ctx.fillStyle=q[1];ctx.beginPath();ctx.arc(x,ky-4*kk,4.5*kk,0,6.29);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=1;ctx.stroke();x-=13*kk;});ctx.restore();}
+  const RIGHT={x:372,y:52,w:416,h:268},LEFT={x:10,y:44,w:340,h:298};
+  return {right:(sim,ctx,k,key)=>draw(sim,ctx,k,key,RIGHT),left:(sim,ctx,k,key)=>draw(sim,ctx,k,key,LEFT)};})();
+
 const f1=v=>(Math.round(v*10)/10).toFixed(1);
 
 BioLab.addLearn({
@@ -1642,30 +1747,30 @@ glycolysis: {
   startOverlay(sim,ctx,LH,k){ezTagA(ctx,'↑ One glucose = 6 carbon atoms',14,115,k,{s:12,hi:true},'l');},
   steps: [
     { key: 'arrive', title: 'One glucose, six carbons', set: { o2: true }, fresh: true, speed: 0.25, focus: [30,42,320,80],
-      see: 'In the red box, one glucose molecule slides into the cell. Each colored ball is one of its 6 carbons, so you can follow every one.',
-      why: 'Glucose is the sugar in your blood. Its bonds hold energy. The cell will move that energy into <b>ATP</b>, the form it can spend.',
+      see: 'In the red box, one glucose slides into the cell. The close-up shows the molecule itself: 6 carbons, numbered, with oxygen and hydrogen atoms attached.',
+      why: 'Glucose is the sugar in your blood. Its bonds hold energy. The cell moves that energy into <b>ATP</b>, the only form it can spend. The empty slots up top will fill with ATP.',
       me: 'The bread, rice or pasta you eat is digested into glucose. Your blood carries it to every cell.',
-      overlay(sim,ctx,LH,k){GLC(sim,ctx,k,[['One glucose: 6 carbons',{s:15,w:800}],['Each colored ball is 1 carbon atom.',{s:12}]]);} },
+      overlay(sim,ctx,LH,k){GLC(sim,ctx,k,[['One glucose: 6 carbons',{s:15,w:800}],['Each colored ball is 1 carbon atom.',{s:12}]]);GM.right(sim,ctx,k,'arrive');} },
     { key: 'invest', title: 'Spend 2 ATP to start', speed: 0.25, focus: [30,105,320,95],
-      see: 'The cell spends 2 ATP, its energy “coins,” to stick two phosphate groups (orange P) onto the glucose. The card shows −2 ATP.',
-      why: 'Spending energy first sounds odd, but the phosphates make glucose unstable enough to split.',
+      see: 'The cell spends 2 ATP, its energy “coins.” In the close-up, a phosphate group (orange P) from each ATP sticks onto the glucose.',
+      why: 'It is an investment: spend 2 ATP now, get about 32 back. The phosphates make glucose unstable enough to split.',
       me: 'Your cells are doing this right now, even while you sit still.',
-      overlay(sim,ctx,LH,k){GLC(sim,ctx,k,[['Investment: −2 ATP',{s:15,w:800,c:CE_RED}],['Phosphates make glucose ready to split.',{s:12}]]);} },
+      overlay(sim,ctx,LH,k){GLC(sim,ctx,k,[['Investment: −2 ATP',{s:15,w:800,c:CE_RED}],['Phosphates make glucose ready to split.',{s:12}]]);GM.right(sim,ctx,k,'invest');} },
     { key: 'payoff', title: 'Split and payoff', speed: 0.25, focus: [30,170,320,175],
-      see: 'The 6 carbons split into two groups of 3. Each group is a <b>pyruvate</b>. The cell makes 4 ATP, and fills 2 energy carriers called <b>NADH</b>.',
+      see: 'Watch the close-up: the ring opens and snaps in the middle. Each 3-carbon half is a <b>pyruvate</b>. The cell makes 4 ATP and fills 2 energy carriers, <b>NADH</b>.',
       why: 'Spend 2, make 4: a gain of 2 ATP. This stage is <b>glycolysis</b>, Greek for “sugar splitting.”',
       me: 'This part is fast and needs no oxygen. It helps power an all-out sprint.',
-      overlay(sim,ctx,LH,k){GLC(sim,ctx,k,[['Glycolysis: −2 + 4 = +2 ATP',{s:15,w:800,c:CE_GREEN}],['+2 NADH. Leaves 2 pyruvate (3 carbons each).',{s:12}]]);} },
+      overlay(sim,ctx,LH,k){GLC(sim,ctx,k,[['Glycolysis: −2 + 4 = +2 ATP',{s:15,w:800,c:CE_GREEN}],['+2 NADH. Leaves 2 pyruvate (3 carbons each).',{s:12}]]);GM.right(sim,ctx,k,'payoff');} },
     { key: 'pyruvate', title: 'Into the mitochondrion: 2 carbons leave', speed: 0.25, focus: [360,215,170,110],
-      see: 'With oxygen, each pyruvate enters the mitochondrion and loses one carbon as CO₂.',
+      see: 'With oxygen, each pyruvate enters the mitochondrion. In the close-up, its end carbon breaks off with two oxygens: that is CO₂.',
       why: 'Pyruvate is a fork in the road. With oxygen it goes in here, and the cell gets about 30 more ATP. Without oxygen it stays outside.',
       me: 'That CO₂ is real. Your blood carries it to your lungs, and you breathe it out.',
-      overlay(sim,ctx,LH,k){GLC(sim,ctx,k,[['2 of the 6 carbons → CO₂',{s:15,w:800}],['+2 NADH',{s:12}]]);} },
+      overlay(sim,ctx,LH,k){GLC(sim,ctx,k,[['2 of the 6 carbons → CO₂',{s:15,w:800}],['+2 NADH',{s:12}]]);GM.left(sim,ctx,k,'pyruvate');} },
     { key: 'krebs', title: 'The Krebs cycle: the last 4 carbons leave', speed: 0.25, focus: [505,90,195,205],
       see: 'The last 4 carbons ride around a loop of reactions and leave one by one as CO₂. The loop is the <b>Krebs cycle</b>, named for Hans Krebs.',
       why: 'All 6 carbons are now CO₂, which you breathe out. Their energy is loaded onto carriers (NADH, FADH₂), plus 2 ATP.',
       me: 'The carbon in every breath you let out came from food you ate.',
-      overlay(sim,ctx,LH,k){GLC(sim,ctx,k,[['4 more carbons → CO₂ (all 6 gone)',{s:14,w:800}],['+2 ATP, +6 NADH, +2 FADH₂',{s:12}]]);} },
+      overlay(sim,ctx,LH,k){GLC(sim,ctx,k,[['4 more carbons → CO₂ (all 6 gone)',{s:14,w:800}],['+2 ATP, +6 NADH, +2 FADH₂',{s:12}]]);GM.left(sim,ctx,k,'krebs');} },
     { key: 'etc', title: 'The electron transport chain makes most of the ATP', speed: 0.25, focus: [400,300,370,115],
       see: 'The carriers pass electrons down a row of proteins, like a bucket brigade: the <b>electron transport chain</b>. Oxygen catches them at the end, making water and about 28 ATP.',
       why: 'This needs oxygen, so it is <b>aerobic</b> (“with air”). Total: 2 + 2 + 28 = about 32 ATP per glucose.',
@@ -1675,7 +1780,7 @@ glycolysis: {
       see: 'Oxygen is off, so the mitochondrion goes dark. The pyruvate stays outside. In yeast it becomes alcohol and CO₂. The cell gets only 2 ATP.',
       why: 'With no oxygen (<b>anaerobic</b>, “without air”), only glycolysis runs. This no-oxygen path is <b>fermentation</b>, Latin for “boiling,” for its bubbles.',
       me: 'Yeast doing this is what makes bread dough rise: the CO₂ bubbles puff it up.',
-      overlay(sim,ctx,LH,k){ceCard(ctx,k,12,62,336,[['No O₂: '+phM(sim,'atpPer')+' ATP per glucose',{s:15,w:800,c:CE_RED}],['32 ÷ 2 = 16 times less. A cell must burn',{s:12}],['sugar about 16 times faster to keep up.',{s:12}]]);} },
+      overlay(sim,ctx,LH,k){ceCard(ctx,k,12,62,336,[['No O₂: '+phM(sim,'atpPer')+' ATP per glucose',{s:15,w:800,c:CE_RED}],['32 ÷ 2 = 16 times less. A cell must burn',{s:12}],['sugar about 16 times faster to keep up.',{s:12}]]);GM.right(sim,ctx,k,'noo2');} },
     { key: 'tally', title: 'Add it up: the ATP scoreboard', speed: 0.25,
       see: 'A bar graph of ATP from one glucose. With oxygen: 2 + 2 + about 28 = about 32. Without oxygen: just 2.',
       why: 'Oxygen lets the Krebs cycle and the electron transport chain run, so a cell with oxygen gets about 16 times as much ATP.',
@@ -1696,7 +1801,7 @@ glycolysis: {
       see: 'Switch to muscle. Pyruvate becomes lactate, and no CO₂ is released.',
       why: 'Fermentation makes no ATP itself. It turns NADH back into NAD⁺, so glycolysis can keep making its 2 ATP.',
       me: 'This is why you can’t hold an all-out sprint for long: 2 ATP per glucose can’t keep up.',
-      overlay(sim,ctx,LH,k){ceCard(ctx,k,12,62,336,[['Muscle: pyruvate → lactate',{s:14,w:800}],['Recycles NAD⁺ so glycolysis can continue.',{s:12}]]);} },
+      overlay(sim,ctx,LH,k){ceCard(ctx,k,12,62,336,[['Muscle: pyruvate → lactate',{s:14,w:800}],['Recycles NAD⁺ so glycolysis can continue.',{s:12}]]);GM.right(sim,ctx,k,'muscle');} },
     { key: 'where', lvl: 'ap', title: 'Where the ATP comes from', set: { o2: true }, fresh: true, speed: 0.4, focus: [0,0,800,450],
       see: 'Back to the cell with oxygen. The card splits the 32 ATP by how each is made.',
       why: 'Enzymes hand phosphate straight to ADP for 4 ATP (substrate-level). The H⁺ gradient drives about 28 (oxidative phosphorylation).',
@@ -1932,12 +2037,15 @@ yeast:{core:['gas','control','lactose','lactase','warm','hepb'],questions:[
   {id:'hepb',kind:'real',lvl:'bio',q:'Before the yeast-made hepatitis B vaccine, about 5% of children under 5 had lifelong hepatitis B. By 2019 it was about 1%. In a town of 2,000 young children, about how many fewer children have it now?',num:{ans:80,tol:2,unit:'children'},
     steps:['Before: 5% of 2,000 = 0.05 × 2,000 = 100 children.','Now: 1% of 2,000 = 0.01 × 2,000 = 20 children.','100 − 20 = 80 fewer children with lifelong hepatitis B (WHO estimates).']}
   ]},
-glycolysis:{core:['carbons','invest','stagemost','o2why','bread','wherestage','nadplus'],questions:[
-  {id:'carbons',kind:'test',lvl:'bio',q:'With oxygen, where do all 6 carbon atoms of a glucose end up?',choices:['In ATP','As CO₂ that you breathe out','As water','They stay in the mitochondrion'],correct:1,
+/* Dec 13 (Jason: "did you make the questions more simple?"): Big picture questions now ask one thing, in the words Learn it used, with short choices. */
+glycolysis:{core:['atpis','carbons','invest','stagemost','o2why','bread','wherestage','nadplus'],questions:[
+  {id:'atpis',kind:'test',lvl:'bio',q:'What is ATP?',choices:['A kind of sugar that a cell stores','The gas that you breathe out','The energy “coins” a cell can spend','The part of a cell that makes energy'],correct:2,
+    steps:['Glucose holds energy, but a cell can’t spend it directly.','The cell moves that energy into ATP.','It spends ATP on everything it does: moving, growing, thinking.']},
+  {id:'carbons',kind:'test',lvl:'bio',q:'You followed 6 colored carbons. With oxygen, where do all 6 end up?',choices:['In ATP','In CO₂ that you breathe out','In water','They stay in the cell'],correct:1,
     steps:['2 carbons leave as CO₂ when pyruvate enters the mitochondrion.','The other 4 leave as CO₂ in the Krebs cycle.','You breathe that CO₂ out, which is where most of the mass of burned food goes.']},
-  {id:'o2why',kind:'test',lvl:'bio',q:'Why does a cell get about 32 ATP per glucose with oxygen but only 2 without it?',choices:['Oxygen accepts electrons at the end of the chain; without it only glycolysis runs','Oxygen is itself a fuel, and burning it is what releases most of the 32 ATP','Glucose can’t get into cells without oxygen, so only a little is used','Without oxygen the cell still makes 32 ATP, it just takes much longer'],correct:0,
+  {id:'o2why',kind:'test',lvl:'bio',q:'With oxygen, a cell makes about 32 ATP from one glucose. Without oxygen it makes 2. Why?',choices:['Without oxygen, the electron transport chain stops','Oxygen is the fuel, and the cell burns it','Without oxygen, sugar can’t get into the cell','The cell still makes 32, just more slowly'],correct:0,
     steps:['Most ATP (about 28) comes from the electron transport chain, which needs O₂ to accept electrons.','With no O₂ the electron transport chain stops, and the Krebs cycle stalls too.','Only glycolysis is left: 2 ATP per glucose.']},
-  {id:'invest',kind:'test',lvl:'bio',q:'Glycolysis spends 2 ATP before it makes any. Why is that worth it?',choices:['It isn’t worth it; the cell just loses 2 ATP each time','The 2 ATP are stored in glucose and given back later','Glucose needs the ATP to get into the mitochondrion','Phosphates make glucose split, and 4 ATP come back: net 2'],correct:3,
+  {id:'invest',kind:'test',lvl:'bio',q:'The cell spends 2 ATP at the start. What does it get for them?',choices:['Nothing. The 2 ATP are simply lost','Only the same 2 ATP back, later on','A way for glucose to enter the mitochondrion','A sugar that splits and pays back 4 ATP'],correct:3,
     steps:['Adding 2 phosphates destabilizes the glucose.','It splits, and its halves release energy to make 4 ATP.','4 − 2 = net 2 ATP from glycolysis.']},
   {id:'bread',kind:'real',lvl:'bio',q:'Why does bread dough rise?',choices:['Flour swells as it soaks up the water in the dough','Kneading pumps air bubbles into the dough, and they expand','Yeast ferments sugar, and the CO₂ it makes is trapped','Salt reacts with the water and gives off a gas'],correct:2,
     steps:['Yeast in dough has little oxygen, so it ferments.','Fermentation in yeast turns pyruvate into ethanol and CO₂.','The CO₂ bubbles get trapped in the dough; the alcohol bakes off.']},
@@ -1948,7 +2056,7 @@ glycolysis:{core:['carbons','invest','stagemost','o2why','bread','wherestage','n
   {id:'substrate',kind:'test',lvl:'ap',q:'How many of the ~32 ATP per glucose come from substrate-level phosphorylation?',choices:['2','28','32','4'],correct:3,
     steps:['Substrate-level: an enzyme transfers phosphate directly to ADP.','Glycolysis gives 2 net this way and the Krebs cycle gives 2.','The other ~28 come from oxidative phosphorylation via ATP synthase.']},
   {id:'stagemost',kind:'test',lvl:'bio',
-    q:'<p>Which stage of cellular respiration makes the most ATP per glucose?</p>',
+    q:'<p>Which stage makes the most ATP from one glucose?</p>',
     choices:['The electron transport chain','Glycolysis','The Krebs cycle','Fermentation'],correct:0,
     steps:['Glycolysis nets 2 ATP and the Krebs cycle 2.','The electron transport chain, using the NADH and FADH₂ from the earlier stages, makes about 28.','So about 28 of the 32 ATP come from the electron transport chain.']},
   {id:'wherestage',kind:'test',lvl:'honors',

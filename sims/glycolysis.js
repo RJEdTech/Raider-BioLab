@@ -18,10 +18,10 @@ const gqEsc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g
 const CC=['#d1495b','#e39b2d','#4f9a6a','#00798c','#30638e','#8e5572']; // one color per glucose carbon
 const SPAWN=4;
 const GLY=[[1.5,{atp:-2,tag:'−2 ATP',x:95,y:188}],[3.5,{atp:4,nadh:2,tag:'+4 ATP, +2 NADH',x:95,y:297}]];
-const AER=[[6.0,{co2:2,nadh:2,tag:'+2 CO₂, +2 NADH',x:440,y:262,co2c:[2,5]}],[8.5,{co2:2,nadh:2,tag:'+2 CO₂, +2 NADH',x:690,y:120,co2c:[0,3]}],
+const AER=[[6.0,{co2:2,nadh:2,tag:'+2 CO₂, +2 NADH',x:440,y:262,co2c:[2,3]}],[8.5,{co2:2,nadh:2,tag:'+2 CO₂, +2 NADH',x:690,y:120,co2c:[0,5]}],
   [9.5,{co2:2,nadh:2,atp:2,tag:'+2 CO₂, +2 NADH, +2 ATP',x:690,y:250,co2c:[1,4]}],[10.2,{fadh:2,nadh:2,tag:'+2 FADH₂, +2 NADH',x:495,y:298}],
   [12.0,{atp:28,ox:28,o2:6,tag:'+28 ATP',x:735,y:345}]];
-const FER={yeast:[[6.0,{co2:2,nadhUsed:2,eth:2,tag:'+2 CO₂, 2 ethanol',x:205,y:444,co2c:[2,5]}]],muscle:[[6.0,{nadhUsed:2,lac:2,tag:'2 lactate',x:205,y:444}]]};
+const FER={yeast:[[6.0,{co2:2,nadhUsed:2,eth:2,tag:'+2 CO₂, 2 ethanol',x:205,y:430,co2c:[2,3]}]],muscle:[[6.0,{nadhUsed:2,lac:2,tag:'2 lactate',x:205,y:430}]]};
 const END={aer:12.6,yeast:7.2,muscle:7.2};
 const WHEEL={x:600,y:190,r:72};
 /* Learn it (Dec 13, 2026, from the "This confused me" log: 12 taps on this tool in one week, one "Couldn’t see what changed").
@@ -139,7 +139,14 @@ const SIM={
     // ledger strip
     ctx.fillStyle=PAL['card'];rr(ctx,8,6,784,30,8);ctx.fill();
     const pg=perGlucose(p);
-    k=k0;if(s.one){const sg=n=>(n<0?'−'+(-n):String(n));txt(ctx,'This one glucose so far: '+sg(s.atp)+' ATP · '+s.co2+' CO₂ released',18,26,{s:14*k,w:700});return;}
+    k=k0;if(s.one){/* Learn it: an ATP meter for this one glucose (Dec 13, Jason: students should see that the 2 ATP spent come back as many more).
+         32 slots. Spent ATP show as red minus slots; earned ATP fill in one by one. */
+      const nw=performance.now();if(v.aS==null||v.aOne!==s.one||s.atp<v.aS){v.aS=s.atp;v.aOne=s.one;v.aT=nw;}if(s.atp>v.aS&&nw-v.aT>55){v.aS++;v.aT=nw;}
+      const n=v.aS,lab=k>1.55?'ATP:':'ATP, the cell’s energy coins:',fs=Math.min(13.5*k,17);ctx.save();ctx.font='700 '+fs+'px "Segoe UI",system-ui,Arial,sans-serif';const x0=18+ctx.measureText(lab).width+10;ctx.restore();
+      txt(ctx,lab,18,26,{s:fs,w:700});const pw=Math.min(14,(730-x0)/32);
+      for(let i=0;i<32;i++){const x=x0+i*pw;rr(ctx,x,13,pw-3,16,3);if(n<0&&i<-n){ctx.fillStyle='#fbe3e0';ctx.fill();ctx.strokeStyle='#b3261e';ctx.lineWidth=1.6;ctx.stroke();ctx.beginPath();ctx.moveTo(x+2.5,21);ctx.lineTo(x+pw-5.5,21);ctx.stroke();}
+        else if(i<n){ctx.fillStyle=PAL['cv-atp'];ctx.fill();}else{ctx.strokeStyle=PAL['line'];ctx.lineWidth=1;ctx.stroke();}}
+      txt(ctx,n<0?'−'+(-n):String(n),x0+32*pw+6,26,{s:fs,w:700,c:n<0?'#b3261e':PAL['cv-ink']});return;}
     txt(ctx,'Per glucose: '+pg.atp+' ATP · '+pg.nadh+' NADH'+(hon&&k<1.3?' · '+pg.fadh+' FADH₂':'')+' · '+pg.co2+' CO₂'+(p.o2?'':(p.ferm==='muscle'&&hon?' · 2 lactate':' · 2 ethanol')),18,26,{s:14*k,w:700});
     if(k<1.3)txt(ctx,'Total so far: '+s.atp+' ATP, '+s.co2+' CO₂',782,26,{s:12.5*k,c:PAL['cv-soft'],a:'right'});
   },
