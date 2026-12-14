@@ -17,13 +17,20 @@ const gqEsc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g
    Each glucose follows a fixed timeline; ledger events fire as it reaches each stage. */
 const CC=['#d1495b','#e39b2d','#4f9a6a','#00798c','#30638e','#8e5572']; // one color per glucose carbon
 const SPAWN=4;
-const GLY=[[1.5,{atp:-2,tag:'−2 ATP',x:95,y:172}],[3.5,{atp:4,nadh:2,tag:'+4 ATP, +2 NADH',x:95,y:297}]];
+const GLY=[[1.5,{atp:-2,tag:'−2 ATP',x:95,y:188}],[3.5,{atp:4,nadh:2,tag:'+4 ATP, +2 NADH',x:95,y:297}]];
 const AER=[[6.0,{co2:2,nadh:2,tag:'+2 CO₂, +2 NADH',x:440,y:262,co2c:[2,5]}],[8.5,{co2:2,nadh:2,tag:'+2 CO₂, +2 NADH',x:690,y:120,co2c:[0,3]}],
   [9.5,{co2:2,nadh:2,atp:2,tag:'+2 CO₂, +2 NADH, +2 ATP',x:690,y:250,co2c:[1,4]}],[10.2,{fadh:2,nadh:2,tag:'+2 FADH₂, +2 NADH',x:495,y:298}],
   [12.0,{atp:28,ox:28,o2:6,tag:'+28 ATP',x:735,y:345}]];
-const FER={yeast:[[6.0,{co2:2,nadhUsed:2,eth:2,tag:'+2 CO₂, 2 ethanol',x:205,y:372,co2c:[2,5]}]],muscle:[[6.0,{nadhUsed:2,lac:2,tag:'2 lactate',x:205,y:372}]]};
+const FER={yeast:[[6.0,{co2:2,nadhUsed:2,eth:2,tag:'+2 CO₂, 2 ethanol',x:205,y:444,co2c:[2,5]}]],muscle:[[6.0,{nadhUsed:2,lac:2,tag:'2 lactate',x:205,y:444}]]};
 const END={aer:12.6,yeast:7.2,muscle:7.2};
 const WHEEL={x:600,y:190,r:72};
+/* Learn it (Dec 13, 2026, from the "This confused me" log: 12 taps on this tool in one week, one "Couldn’t see what changed").
+   The steps talk about ONE glucose, but the lab view runs three at once and its totals climb past 32.
+   So in Learn it the cell holds a single glucose and replays only the part of its timeline the step is about:
+   [start age, end age] in the same seconds as GLY / AER / FER. Events before the start are already counted. */
+const LW={_start:[0,1],arrive:[0,1],invest:[1,2],payoff:[2,5],pyruvate:[5,6.9],krebs:[6.9,10.6],etc:[10.2,12.6],noo2:[3,7.2],muscle:[3,7.2]};
+const LHOLD=0.9; // pause on the finished picture (sim seconds) before the replay
+const lwOf=sim=>(sim.tour&&sim.tour.on&&sim.lnKey)?(sim.tour.i===0?LW._start:(LW[sim.lnKey]||[0,99])):null;
 
 function perGlucose(p){const aer=p.o2;return {atp:aer?32:2,nadh:aer?10:2,fadh:aer?2:0,ox:aer?28:0,co2:aer?6:(p.ferm==='muscle'?0:2)};}
 
@@ -44,14 +51,21 @@ const SIM={
     {id:'ferm',label:'Fermenting cell',type:'seg',def:'yeast',lvl:'honors',options:[{v:'yeast',l:'Yeast'},{v:'muscle',l:'Muscle'}],help:'What happens to pyruvate when there is no oxygen.'}
   ],
   init(){return {time:0,next:0,gl:[],atp:0,nadh:0,fadh:0,co2:0,o2:0,eth:0,lac:0,gluc:0,ox:0,pops:[]};},
-  afterPrewarm(sim){const s=sim.st;['atp','nadh','fadh','co2','o2','eth','lac','gluc','ox'].forEach(k=>s[k]=0);s.pops=[];s.gl.forEach(g=>{g.fired=g.fired;});},
+  afterPrewarm(sim){const s=sim.st;if(s.one)return;['atp','nadh','fadh','co2','o2','eth','lac','gluc','ox'].forEach(k=>s[k]=0);s.pops=[];s.gl.forEach(g=>{g.fired=g.fired;});},
   step(sim,dt){const s=sim.st,p=sim.p;s.time+=dt;
+    const LWn=lwOf(sim);
+    if(LWn){const path=p.o2?'aer':(p.ferm==='muscle'?'muscle':'yeast'),end=Math.min(LWn[1],END[path]),sig=sim.lnKey+'|'+sim.tour.i+'|'+path;let g=s.gl[0];
+      if(s.one!==sig||s.gl.length!==1||(s.hold||0)>=LHOLD){['atp','nadh','fadh','co2','o2','eth','lac','ox'].forEach(q=>s[q]=0);s.gluc=1;s.hold=0;s.one=sig;
+        g={t0:s.time-LWn[0],path:null,fi:0,fp:0,gone:{}};s.gl=[g];if(sim.vis&&sim.vis.tok){sim.vis.tok=[];sim.vis.co2=[];sim.vis.tags=[];}}
+      if(s.time-g.t0>=end){g.t0=s.time-end;s.hold=(s.hold||0)+dt;}
+      s.next=s.time+0.5;}
+    else if(s.one){s.one=null;s.hold=0;}
     if(s.time>=s.next){s.gl.push({t0:s.next,path:null,fi:0,fp:0,gone:{}});s.next+=SPAWN;s.gluc++;}
     s.gl.forEach(g=>{const age=s.time-g.t0;
       while(g.fi<GLY.length&&age>=GLY[g.fi][0]){apply(s,GLY[g.fi][1]);g.fi++;}
       if(!g.path&&age>=5)g.path=p.o2?'aer':(p.ferm==='muscle'?'muscle':'yeast');
       if(g.path){const ev=g.path==='aer'?AER:FER[g.path];while(g.fp<ev.length&&age>=ev[g.fp][0]){const e=ev[g.fp][1];apply(s,e);(e.co2c||[]).forEach(c=>g.gone[c]=1);g.fp++;}}});
-    s.gl=s.gl.filter(g=>!(g.path&&s.time-g.t0>END[g.path]));},
+    if(!LWn)s.gl=s.gl.filter(g=>!(g.path&&s.time-g.t0>END[g.path]));},
   metrics:[
     {id:'atpPer',label:'ATP per glucose',unit:'',lvl:'bio',min:0,max:34,d:0,get:s=>perGlucose(s.p).atp},
     {id:'atpTot',label:'ATP made so far',unit:'',lvl:'bio',min:0,max:null,d:0,get:s=>s.st.atp},
@@ -117,7 +131,7 @@ const SIM={
     v.tok.forEach(o=>{o.life-=vdt;o.x+=(o.tx-o.x)*Math.min(1,vdt*2.2);o.y+=(o.ty-o.y)*Math.min(1,vdt*2.2);ctx.globalAlpha=clamp(o.life/1.6,0,1);ctx.fillStyle=o.c;ctx.beginPath();ctx.arc(o.x,o.y,5,0,6.29);ctx.fill();if(o.l)txt(ctx,o.l,o.x,o.y-10,{s:11*k,w:700,c:o.c,a:'center'});});
     v.co2.forEach(o=>{o.life-=vdt;o.y-=26*vdt;o.x+=18*vdt;ctx.globalAlpha=clamp(o.life/1.5,0,1);ctx.fillStyle=o.c;ctx.beginPath();ctx.arc(o.x,o.y,6,0,6.29);ctx.fill();ctx.fillStyle='#d8dde3';ctx.beginPath();ctx.arc(o.x-9,o.y,4.5,0,6.29);ctx.arc(o.x+9,o.y,4.5,0,6.29);ctx.fill();txt(ctx,'CO₂',o.x,o.y-12,{s:10.5*k,w:700,c:PAL['cv-soft'],a:'center'});});
     v.tags.forEach(o=>{o.life-=vdt;o.y-=8*vdt;ctx.globalAlpha=clamp(o.life,0,1);ctx.font='700 '+(11.5*k)+'px "Segoe UI",system-ui,Arial,sans-serif';const hw=ctx.measureText(o.s).width/2+11.5*k*.6;pill(ctx,o.s,clamp(o.x,hw+4,796-hw),o.y,PAL['card'],PAL['cv-ink'],11.5*k);});
-    ctx.globalAlpha=1;if(!v.tags.some(o=>o.x===440&&o.life>0))pill(ctx,hon?'Pyruvate oxidation':'Pyruvate → acetyl',440,234,PAL['card'],PAL['cv-ink'],11.5*k);
+    ctx.globalAlpha=1;if(!v.tags.some(o=>o.x===440&&o.life>0))pill(ctx,hon?'Pyruvate oxidation':'Loses 1 carbon',440,234,PAL['card'],PAL['cv-ink'],11.5*k);
     ctx.globalAlpha=1;v.tok=v.tok.filter(o=>o.life>0);v.co2=v.co2.filter(o=>o.life>0);v.tags=v.tags.filter(o=>o.life>0);
     if(v.tok.length>120)v.tok.splice(0,v.tok.length-120);if(v.tags.length>12)v.tags.splice(0,v.tags.length-12);
     ctx.restore();
@@ -125,7 +139,8 @@ const SIM={
     // ledger strip
     ctx.fillStyle=PAL['card'];rr(ctx,8,6,784,30,8);ctx.fill();
     const pg=perGlucose(p);
-    k=k0;txt(ctx,'Per glucose: '+pg.atp+' ATP · '+pg.nadh+' NADH'+(hon&&k<1.3?' · '+pg.fadh+' FADH₂':'')+' · '+pg.co2+' CO₂'+(p.o2?'':(p.ferm==='muscle'&&hon?' · 2 lactate':' · 2 ethanol')),18,26,{s:14*k,w:700});
+    k=k0;if(s.one){const sg=n=>(n<0?'−'+(-n):String(n));txt(ctx,'This one glucose so far: '+sg(s.atp)+' ATP · '+s.co2+' CO₂ released',18,26,{s:14*k,w:700});return;}
+    txt(ctx,'Per glucose: '+pg.atp+' ATP · '+pg.nadh+' NADH'+(hon&&k<1.3?' · '+pg.fadh+' FADH₂':'')+' · '+pg.co2+' CO₂'+(p.o2?'':(p.ferm==='muscle'&&hon?' · 2 lactate':' · 2 ethanol')),18,26,{s:14*k,w:700});
     if(k<1.3)txt(ctx,'Total so far: '+s.atp+' ATP, '+s.co2+' CO₂',782,26,{s:12.5*k,c:PAL['cv-soft'],a:'right'});
   },
   infoPanel(sim){const z=sim.p.zoom,G=GQ[z],saved=gqLoad(),hon=atLeast('honors');
