@@ -228,13 +228,16 @@ const SIM={
     ctx.fillStyle=PAL['cv-ims'];ctx.fillRect(0,298,800,152);ctx.fillStyle=PAL['cv-tail'];ctx.fillRect(0,226,800,72);
     ctx.strokeStyle=PAL['cv-head'];ctx.lineWidth=1.3;ctx.globalAlpha=.5;ctx.beginPath();for(let x=6;x<800;x+=11){ctx.moveTo(x-2,236);ctx.lineTo(x-2,256);ctx.moveTo(x+2,236);ctx.lineTo(x+2,256);ctx.moveTo(x-2,268);ctx.lineTo(x-2,288);ctx.moveTo(x+2,268);ctx.lineTo(x+2,288);}ctx.stroke();ctx.globalAlpha=1;
     ctx.fillStyle=PAL['cv-head'];for(let x=6;x<800;x+=11){ctx.beginPath();ctx.arc(x,231,5,0,6.29);ctx.fill();ctx.beginPath();ctx.arc(x,293,5,0,6.29);ctx.fill();}
-    txt(ctx,'STROMA',345,22,{s:12*k,w:700,c:PAL['cv-soft']});txt(ctx,hon?'THYLAKOID SPACE (LUMEN)':'INSIDE THE THYLAKOID',12,442,{s:12*k,w:700,c:PAL['cv-soft']});
+    txt(ctx,'STROMA (LOW H⁺)',345,22,{s:12*k,w:700,c:PAL['cv-soft']});txt(ctx,hon?'THYLAKOID SPACE (LUMEN AND HIGH H⁺)':'INSIDE THE THYLAKOID (HIGH H⁺)',12,442,{s:12*k,w:700,c:PAL['cv-soft']});  /* Paul Stearman, Dec 16: name where H⁺ is low and high */
     // light rays
     const I=p.light*FILT[p.color]/100,lc=LIGHTC[p.color];
     if(p.light>0){[[95,210],[400,210]].forEach((tg,j)=>{const sx=tg[0]-110,sy=-10;ctx.strokeStyle=lc+clamp(0.15+I*0.75,0,0.9)+')';ctx.lineWidth=3;
-      for(let r=0;r<3;r++){ctx.beginPath();for(let q=0;q<=20;q++){const f=q/20,x=sx+(tg[0]-sx)*f+r*14,y=sy+(tg[1]-sy)*f;const off=Math.sin(f*18-t*8)*4;q?ctx.lineTo(x+off,y-off):ctx.moveTo(x+off,y-off);}ctx.stroke();}});}
+      for(let r=0;r<3;r++){ctx.beginPath();for(let q=0;q<=20;q++){const f=q/20,x=sx+(tg[0]-sx)*f+r*14,y=sy+(tg[1]-sy)*f;const off=Math.sin(f*18-t*8)*4;q?ctx.lineTo(x+off,y-off):ctx.moveTo(x+off,y-off);}ctx.stroke();}});
+      (k<1.3?[[54,50],[358,46]]:[[54,50]]).forEach(q=>txt(ctx,'Light energy',q[0],q[1],{s:12*k,w:600}));}  /* label the yellow wavy lines (Paul, Dec 16) */
     // H+ in lumen
     const nH=Math.round(5+s.H*60);ctx.fillStyle=PAL['cv-h'];for(let i=0;i<nH&&i<v.lumen.length;i++){const q=v.lumen[i];ctx.beginPath();ctx.arc(q[0]+(RM?0:Math.sin(t*1.6+q[2])*1.5),q[1],4,0,6.29);ctx.fill();}
+    // H+ in stroma: a few, fixed spots clear of labels and rays, so low vs high is visible (Paul, Dec 16)
+    ctx.fillStyle=PAL['cv-h'];[[175,78],[255,60],[228,120],[160,152],[300,148],[205,168]].forEach((q,i)=>{ctx.beginPath();ctx.arc(q[0]+(RM?0:Math.sin(t*1.6+i)*1.5),q[1],4,0,6.29);ctx.fill();});
     // complexes
     const lab=(s_,x,y,sz)=>txt(ctx,s_,x,y,{s:sz*k,w:700,c:'#fff',a:'center',b:'middle'});
     ctx.fillStyle='#2f7d45';rr(ctx,55,206,82,108,14);ctx.fill();
@@ -246,31 +249,32 @@ const SIM={
     ctx.fillStyle='#5d72a0';rr(ctx,500,176,46,52,10);ctx.fill();
     lab(hon?'PSII':'PS II',96,262,15);lab('PS I',401,262,15);if(hon){lab('PQ',190,263,10);lab('b6f',263,262,12);lab('PC',332,329,10);lab('Fd',470,213,10);}
     txt(ctx,'Photosystem II',96,196,{s:12*k,w:600,a:'center'});txt(ctx,'Photosystem I',401,196,{s:12*k,w:600,a:'center'});
-    if(k<1.3)txt(ctx,hon?'NADP⁺ reductase':'makes NADPH',515,168,{s:11.5*k,w:600,a:'center'});
+    if(k<1.3)txt(ctx,hon?'Electron transport chain (ETC)':'Electron transport chain',hon?255:263,196,{s:(hon?11.5:12)*k,w:600,a:'center'});  /* b6f (ETC), Paul Dec 16 */
+    if(k<1.3)txt(ctx,'NADP⁺ + H⁺ → NADPH',500,168,{s:11.5*k,w:600,a:'center'});  /* equation in place of the enzyme name (Paul, Dec 16) */
     // ATP synthase
     v.rot+=s.Rs*0.02*vdt;ctx.fillStyle='#8e1023';rr(ctx,616,232,48,60,10);ctx.fill();
     for(let i=0;i<6;i++){const a=v.rot+i*Math.PI/3,c=Math.cos(a);if(c<0)continue;ctx.fillStyle=c>.5?'#e0455f':'#b5122d';rr(ctx,640+18*Math.sin(a)-4,236,8,52,4);ctx.fill();}
     ctx.fillStyle='#8e1023';ctx.fillRect(636,206,8,28);[[624,196],[640,190],[656,196]].forEach((q,i)=>{ctx.fillStyle=i===1?'#e0455f':'#b5122d';ctx.beginPath();ctx.arc(q[0],q[1],12,0,6.29);ctx.fill();});
-    txt(ctx,'ATP synthase',640,312,{s:11.5*k,w:600,a:'center'});  /* below the membrane: above it collided with the Calvin labels */
+    txt(ctx,'ATP synthase',640,312,{s:11.5*k,w:600,a:'center'});if(k<1.3)txt(ctx,'ADP + P → ATP',632,172,{s:11.5*k,w:600,a:'center'});  /* below the membrane: above it collided with the Calvin labels */
     // water splitting
     txt(ctx,'2 H₂O → O₂ + 4 H⁺',96,408,{s:12*k,w:600,a:'center'});
     if(p.dcmu){ctx.strokeStyle='#d32f2f';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(150,246);ctx.lineTo(176,278);ctx.moveTo(176,246);ctx.lineTo(150,278);ctx.stroke();pill(ctx,'DCMU',163,214,'#d32f2f','#fff',12*k);}
     // ATP / NADPH supply gauges
-    [['ATP',s.A,PAL['cv-atp'],455],['NADPH',s.N,PAL['s5'],530]].forEach(g=>{const x=g[3];ctx.fillStyle=PAL['card'];rr(ctx,x,34,36,92,6);ctx.fill();ctx.strokeStyle=PAL['line'];ctx.lineWidth=1;rr(ctx,x,34,36,92,6);ctx.stroke();
+    [['ATP',s.A,PAL['cv-atp'],455],['NADPH',s.N,PAL['s5'],526]].forEach(g=>{const x=g[3];ctx.fillStyle=PAL['card'];rr(ctx,x,34,36,92,6);ctx.fill();ctx.strokeStyle=PAL['line'];ctx.lineWidth=1;rr(ctx,x,34,36,92,6);ctx.stroke();
       ctx.fillStyle=g[2];const h=86*g[1];rr(ctx,x+3,123-h,30,h,4);ctx.fill();txt(ctx,g[0],x+18,146,{s:11.5*k,w:700,a:'center'});});
     // Calvin cycle wheel
     v.wh+=s.F*0.25*vdt;ctx.strokeStyle=PAL['s3'];ctx.lineWidth=10;ctx.globalAlpha=.35;ctx.beginPath();ctx.arc(W.x,W.y,W.r,0,6.29);ctx.stroke();ctx.globalAlpha=1;
     for(let i=0;i<6;i++){const a=v.wh+i*Math.PI/3;ctx.fillStyle=serColor(2);ctx.beginPath();ctx.arc(W.x+Math.cos(a)*W.r,W.y+Math.sin(a)*W.r,6,0,6.29);ctx.fill();}
     if(sim.mode==='lab'&&!sim.fx&&!(sim.tour&&sim.tour.on)){ctx.save();ctx.strokeStyle='#c8102e';ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.lineDashOffset=RM?0:-t*10;ctx.beginPath();ctx.arc(W.x,W.y,W.r-13,0,6.29);ctx.stroke();ctx.restore();}
     txt(ctx,'Calvin',W.x,W.y-4,{s:15*k,w:700,a:'center'});txt(ctx,'cycle',W.x,W.y+14,{s:15*k,w:700,a:'center'});
-    if(hon&&k<1.3){txt(ctx,'fixation (rubisco)',790,W.y+W.r+16,{s:11*k,c:PAL['cv-soft'],a:'right'});txt(ctx,'reduction',W.x-W.r-10,W.y-18,{s:11*k,c:PAL['cv-soft'],a:'right'});txt(ctx,'regeneration',W.x,W.y-W.r-10,{s:11*k,c:PAL['cv-soft'],a:'center'});}
+    if(hon&&k<1.3){txt(ctx,'fixation (rubisco)',790,W.y+W.r+16,{s:11*k,c:PAL['cv-soft'],a:'right'});txt(ctx,'reduction',W.x-W.r-6,W.y-18,{s:11*k,c:PAL['cv-soft'],a:'right'});txt(ctx,'regeneration',W.x,W.y-W.r-10,{s:11*k,c:PAL['cv-soft'],a:'center'});}
     if(k<1.3)txt(ctx,'sugar made: '+(s.sugar).toFixed(1),790,188,{s:12*k,w:600,a:'right'});
     // particles at rates from the model
     v.acc.e+=s.Je*0.9*vdt;while(v.acc.e>=1){v.acc.e--;v.e.push({d:0});}
     v.acc.h+=(3*s.Je+2*s.Jc)*0.25*vdt;while(v.acc.h>=1){v.acc.h--;const x=R()<.4?96+R()*30-15:263+R()*20-10;v.h.push({x,y:x<150?318:200,vy:x<150?40:120,end:x<150?372:340});}
     v.acc.s+=s.Rs*0.05*vdt;while(v.acc.s>=1){v.acc.s--;v.h.push({x:640,y:330,vy:-110,end:200});}
     v.acc.o+=s.o2*1.4*vdt;while(v.acc.o>=1){v.acc.o--;v.o2.push({x:80,y:346,life:2.5});}
-    v.acc.t+=s.Red*1.1*vdt;while(v.acc.t>=1){v.acc.t--;v.tok.push({x:640,y:184,tx:W.x-W.r,ty:W.y+20,l:'ATP',c:PAL['cv-atp'],life:1.6});v.tok.push({x:556,y:186,tx:W.x-W.r,ty:W.y+36,l:'NADPH',c:PAL['s5'],life:1.6});}
+    v.acc.t+=s.Red*1.1*vdt;while(v.acc.t>=1){v.acc.t--;v.tok.push({x:640,y:154,tx:W.x-W.r,ty:W.y+20,l:'ATP',c:PAL['cv-atp'],life:1.6});v.tok.push({x:560,y:150,tx:W.x-W.r,ty:W.y+36,l:'NADPH',c:PAL['s5'],life:1.6});}
     v.acc.c+=s.F*0.8*vdt;while(v.acc.c>=1){v.acc.c--;v.co2.push({x:800,y:W.y+8+R()*30,life:2});}
     v.acc.g+=s.Exp*3*vdt;while(v.acc.g>=1){v.acc.g--;v.sug.push({x:W.x+W.r,y:W.y-20,life:2.2});}
     v.e.forEach(e=>{e.d+=200*vdt;const q=EPATH.at(e.d);ctx.fillStyle=PAL['cv-e'];ctx.strokeStyle=PAL['cv-estroke'];ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(q[0],q[1],4.4,0,6.29);ctx.fill();ctx.stroke();});
@@ -299,11 +303,11 @@ const SIM={
   tour:[
     {title:'Where we are',text:'This is a slice of the thylakoid membrane inside a chloroplast. Above it is the stroma, where sugar is built. Below is the thylakoid space, where H⁺ collects.',focus:[0,190,800,130],speed:0.5},
     {title:'Light splits water',text:'Light hits photosystem II and excites electrons in chlorophyll. To replace them, PSII splits water: 2 H₂O → O₂ + 4 H⁺ + 4 electrons. That O₂ is what plants release.',focus:[40,186,110,174],speed:0.2},
-    {title:'Electrons pump H⁺',text:{bio:'The electrons pass along a chain of proteins. Their energy pumps H⁺ into the thylakoid space.',honors:'Electrons pass from PSII to plastoquinone (PQ), the cytochrome b6f complex and plastocyanin (PC). Plastoquinone and b6f use the energy to pump H⁺ into the lumen.'},focus:[150,200,210,150],speed:0.2},
-    {title:'Photosystem I makes NADPH',text:'Light re-energizes the electrons at photosystem I. They go to ferredoxin and then NADP⁺ reductase, which makes NADPH.',focus:[355,155,200,165],speed:0.2},
-    {title:'ATP synthase',text:'H⁺ flows back out to the stroma through ATP synthase and spins it to make ATP. This is chemiosmosis, the same mechanism mitochondria use.',focus:[600,155,80,180],speed:0.25},
-    {title:'The Calvin cycle',text:{bio:'The Calvin cycle uses ATP and NADPH to turn CO₂ from the air into sugar.',honors:'Rubisco fixes CO₂ onto RuBP. ATP and NADPH reduce the product to G3P. Most G3P regenerates RuBP, and one in six leaves as sugar.'},focus:[[440,20,140,140],[625,26,175,150]],speed:0.4},
-    {title:'Turn off the light',text:'Watch what happens in the dark. The Calvin cycle keeps running for a few seconds on stored ATP and NADPH, then stops when the gauges are empty.',focus:[[440,20,140,140],[625,26,175,150]],speed:1,setup(sim){BioLab.setValues(sim,{light:0});}},
+    {title:'Electrons pump H⁺',text:{bio:'The electrons pass along a chain of proteins. Their energy pumps H⁺ into the thylakoid space.',honors:'Electrons pass from PSII to plastoquinone (PQ), the cytochrome b6f complex and plastocyanin (PC). Plastoquinone and b6f use the energy to pump H⁺ into the lumen.'},focus:[150,203,210,147],speed:0.2},
+    {title:'Photosystem I makes NADPH',text:'Light re-energizes the electrons at photosystem I. They go to ferredoxin and then NADP⁺ reductase, which makes NADPH.',focus:[352,152,228,168],speed:0.2},
+    {title:'ATP synthase',text:'H⁺ flows back out to the stroma through ATP synthase and spins it to make ATP. This is chemiosmosis, the same mechanism mitochondria use.',focus:[580,160,100,175],speed:0.25},
+    {title:'The Calvin cycle',text:{bio:'The Calvin cycle uses ATP and NADPH to turn CO₂ from the air into sugar.',honors:'Rubisco fixes CO₂ onto RuBP. ATP and NADPH reduce the product to G3P. Most G3P regenerates RuBP, and one in six leaves as sugar.'},focus:[[440,28,140,126],[628,14,172,144]],speed:0.4},
+    {title:'Turn off the light',text:'Watch what happens in the dark. The Calvin cycle keeps running for a few seconds on stored ATP and NADPH, then stops when the gauges are empty.',focus:[[440,28,140,126],[628,14,172,144]],speed:1,setup(sim){BioLab.setValues(sim,{light:0});}},
     {lvl:'ap',title:'The cost of one sugar',text:'Fixing 3 CO₂ into one G3P uses 9 ATP and 6 NADPH. Linear electron flow makes slightly less ATP than that, so cyclic flow around photosystem I tops up the ATP.',focus:[0,0,800,450],speed:1,setup(sim){BioLab.setValues(sim,{light:80});}}
   ],
   onTourExit(sim){BioLab.setValues(sim,{light:80,dcmu:false,co2:0.6,color:'white'});},
