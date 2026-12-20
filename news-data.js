@@ -8,6 +8,123 @@
    name agencies and programs, never parties; no em dashes. */
 window.RAIDER_NEWS = [
  {
+  "id": "risto-cel-sickle-cell-beacon-2026",
+  "week": "2026-12-20",
+  "date": "2026-12-12",
+  "title": "Base-edited stem cells: no severe sickle cell pain crises reported after treatment in 49 young patients",
+  "summary": "At the American Society of Hematology meeting, researchers reported that risto-cel, an experimental therapy that edits one letter of DNA in a patient's own blood stem cells, switched fetal hemoglobin back on. No severe pain crises were reported after the edited cells took hold, though follow-up is short and one patient died from the chemotherapy used before treatment.",
+  "numbers": [
+   "49 patients at 18 US centers in the phase 1/2 BEACON trial: 10 adolescents (ages 12 to 17) and 39 young adults (18 to 35); open-label, single group, no comparison group (<a href=\"https://www.hcplive.com/view/no-severe-vocs-after-risto-cel-base-editing-in-sickle-cell-disease-beacon\" target=\"_blank\" rel=\"noopener\">HCPLive, Dec 12, 2026</a>; <a href=\"https://www.news-medical.net/news/20261212/Experimental-gene-therapy-prevents-severe-pain-episodes-in-sickle-cell-disease.aspx\" target=\"_blank\" rel=\"noopener\">ASH release via News-Medical, Dec 12, 2026</a>).",
+   "To enroll, each patient had at least 4 severe pain crises (vaso-occlusive crises) in the 2 years before (<a href=\"https://www.hcplive.com/view/no-severe-vocs-after-risto-cel-base-editing-in-sickle-cell-disease-beacon\" target=\"_blank\" rel=\"noopener\">HCPLive, Dec 12, 2026</a>).",
+   "No severe pain crises were reported after the new cells took hold, as of the data cutoff; follow-up was up to 25.5 months, with medians of 8.8 months for adolescents and 15.7 months for adults (<a href=\"https://www.hcplive.com/view/no-severe-vocs-after-risto-cel-base-editing-in-sickle-cell-disease-beacon\" target=\"_blank\" rel=\"noopener\">HCPLive, Dec 12, 2026</a>; <a href=\"https://www.news-medical.net/news/20261212/Experimental-gene-therapy-prevents-severe-pain-episodes-in-sickle-cell-disease.aspx\" target=\"_blank\" rel=\"noopener\">ASH release via News-Medical, Dec 12, 2026</a>).",
+   "Fetal hemoglobin made up an average of 63.5% of the patients' hemoglobin (HbF out of HbF plus HbS) at month 6, and 99.2% of red cells carried it (<a href=\"https://www.hcplive.com/view/no-severe-vocs-after-risto-cel-base-editing-in-sickle-cell-disease-beacon\" target=\"_blank\" rel=\"noopener\">HCPLive, Dec 12, 2026</a>, citing the ASH abstract).",
+   "One patient died of complications from busulfan, the chemotherapy used to clear room in the bone marrow before the edited cells are given (<a href=\"https://www.hcplive.com/view/no-severe-vocs-after-risto-cel-base-editing-in-sickle-cell-disease-beacon\" target=\"_blank\" rel=\"noopener\">HCPLive, Dec 12, 2026</a>; <a href=\"https://www.news-medical.net/news/20261212/Experimental-gene-therapy-prevents-severe-pain-episodes-in-sickle-cell-disease.aspx\" target=\"_blank\" rel=\"noopener\">ASH release via News-Medical, Dec 12, 2026</a>).",
+   "An earlier analysis of 31 patients was published in the <i>New England Journal of Medicine</i> in April 2026; the 49-patient results are a conference presentation, not yet a journal paper (<a href=\"https://www.hcplive.com/view/no-severe-vocs-after-risto-cel-base-editing-in-sickle-cell-disease-beacon\" target=\"_blank\" rel=\"noopener\">HCPLive, Dec 12, 2026</a>).",
+   "Beam funded the study and planned to ask the FDA for approval by the end of 2026 (company plan, <a href=\"https://medcitynews.com/2026/12/beam-therapeutics-sickle-cell-disease-risto-cel-base-editing-stem-cell-scd-ash/\" target=\"_blank\" rel=\"noopener\">MedCity News, Dec 13, 2026</a>). The therapy is not approved anywhere."
+  ],
+  "concept": {
+   "title": "Base editing: changing one DNA letter without cutting",
+   "html": "Doctors take a patient's own blood stem cells, edit them in the lab and put them back. Older CRISPR-Cas9 therapies <b>cut both strands</b> of DNA. <b>Base editing</b> instead uses a disabled Cas protein to guide an enzyme that chemically changes <b>one DNA letter</b> without a double-strand cut. Here the edits sit in the <b>promoters</b> of the fetal globin genes <i>HBG1</i> and <i>HBG2</i>, the spot where a repressor protein, BCL11A, normally binds to switch fetal hemoglobin off after birth. With the binding site changed, the repressor cannot attach, the genes stay on, and red cells fill with fetal hemoglobin (HbF), which does not form the stiff rods that sickle cells."
+  },
+  "hook": {
+   "prompt": "Use the trial figures plus one labeled teaching assumption in (b).",
+   "parts": [
+    {
+     "label": "(a) If HbF is 63.5% of the hemoglobin, what percent is sickle hemoglobin (HbS)?",
+     "answer": 36.5,
+     "tol": 0.1,
+     "unit": "%"
+    },
+    {
+     "label": "(b) A red blood cell holds about 270 million hemoglobin molecules (teaching value). At 63.5% HbF, about how many million are HbF?",
+     "answer": 171.45,
+     "tol": 0.5,
+     "unit": "million"
+    },
+    {
+     "label": "(c) The adults' median follow-up (15.7 months) is how many times the adolescents' (8.8 months)? Two decimals.",
+     "answer": 1.78,
+     "tol": 0.01,
+     "unit": "times"
+    }
+   ],
+   "worked": "(a) 100 &minus; 63.5 = <b>36.5%</b>. (b) 270 &times; 0.635 = <b>171.45 million</b> HbF molecules per cell. (c) 15.7 &divide; 8.8 = <b>1.78</b>. The teens have been followed for about half as long, so the result is less certain for them."
+  },
+  "hides": "\"No severe crises\" is reported for the group as of a data cutoff, with median follow-up under 16 months; sickle cell is lifelong, so durability is not known. There is no comparison group. Patients who had already had a stroke were excluded. The treatment needs strong chemotherapy, which can cause infections and infertility and, in this trial, one death. Cost and access, especially in sub-Saharan Africa and India where most patients live, are open questions.",
+  "evidence": "Early to moderate: interim results from a company-funded, single-group phase 1/2 trial, presented at the American Society of Hematology meeting (Dec 12, 2026) and read through medical news and the ASH release; the abstract and an earlier NEJM paper (31 patients) were not opened. Sources differ on the data cutoff (May 20 vs Aug 4, 2026) and the median follow-up.",
+  "investigate": "Open the <a href=\"https://clinicaltrials.gov/study/NCT05456880\" target=\"_blank\" rel=\"noopener\">BEACON trial record (NCT05456880)</a>. Find the eligibility rules. Who is left out, and why might that matter for the results?",
+  "related": [
+   {
+    "href": "index.html#crispr",
+    "label": "CRISPR-Cas9: editing the sickle-cell gene"
+   },
+   {
+    "href": "index.html#expression",
+    "label": "From DNA to protein: transcription and translation"
+   }
+  ]
+ },
+ {
+  "id": "pantanal-jaguar-refuge-2026",
+  "week": "2026-12-20",
+  "date": "2026-12-10",
+  "title": "Brazil's Pantanal: a new jaguar refuge closes the last gap in a corridor larger than Belgium",
+  "summary": "The state of Mato Grosso created the Jaguar Wildlife Refuge, 45,000 hectares of wetland that links two parks. With protected land in Bolivia, it completes a 3.5 million hectare corridor where Panthera estimates about 1,000 jaguars live on the Brazilian side alone.",
+  "numbers": [
+   "The Jaguar Wildlife Refuge (Refúgio de Vida Silvestre Onça-Pintada), 45,000 hectares of wetlands, was designated by state decree in Cuiabá on Dec 10, 2026 (<a href=\"https://www.discoverwildlife.com/mammals/jaguar-wildlife-refuge-brazil-pantanal\" target=\"_blank\" rel=\"noopener\">Discover Wildlife, Dec 18, 2026</a>; <a href=\"https://www.devdiscourse.com/article/international/4019430-new-giant-reserve-unveiled-to-protect-jaguar-habitat-in-brazil\" target=\"_blank\" rel=\"noopener\">Reuters via Devdiscourse, Dec 10, 2026</a>).",
+   "It links Pantanal Matogrossense National Park with Encontro das Águas State Park, connecting 600,000 hectares of protected land in Brazil (<a href=\"https://www.discoverwildlife.com/mammals/jaguar-wildlife-refuge-brazil-pantanal\" target=\"_blank\" rel=\"noopener\">Discover Wildlife, Dec 18, 2026</a>).",
+   "With Bolivia's San Matías reserve (2.9 million hectares), the corridor totals about 3.5 million hectares (8.6 million acres) across the two countries (<a href=\"https://www.discoverwildlife.com/mammals/jaguar-wildlife-refuge-brazil-pantanal\" target=\"_blank\" rel=\"noopener\">Discover Wildlife, Dec 18, 2026</a>; <a href=\"https://www.devdiscourse.com/article/international/4019430-new-giant-reserve-unveiled-to-protect-jaguar-habitat-in-brazil\" target=\"_blank\" rel=\"noopener\">Reuters via Devdiscourse, Dec 10, 2026</a>).",
+   "Panthera estimates about 1,000 jaguars live on the Brazilian side of the corridor (<a href=\"https://www.discoverwildlife.com/mammals/jaguar-wildlife-refuge-brazil-pantanal\" target=\"_blank\" rel=\"noopener\">Discover Wildlife, Dec 18, 2026</a>).",
+   "Donors and foundations invested about $15 million; Mato Grosso will manage the refuge through 2030 (<a href=\"https://www.devdiscourse.com/article/international/4019430-new-giant-reserve-unveiled-to-protect-jaguar-habitat-in-brazil\" target=\"_blank\" rel=\"noopener\">Reuters via Devdiscourse, Dec 10, 2026</a>).",
+   "About 90% of the Pantanal is privately owned, mostly by cattle ranchers; a wildlife refuge allows some managed economic activity (<a href=\"https://www.goodnewsnetwork.org/key-missing-link-now-connects-belgium-sized-area-of-jaguar-habitat-containing-over-1000-cats/\" target=\"_blank\" rel=\"noopener\">Good News Network, Dec 17, 2026</a>)."
+  ],
+  "concept": {
+   "title": "Corridors: letting genes and animals move",
+   "html": "Jaguars need huge <b>home ranges</b>, so one park is rarely big enough for a healthy population. When habitat is broken into islands, each small group loses genetic variety through <b>genetic drift</b> and inbreeding, and one fire or flood can wipe it out. A <b>corridor</b> joins the islands so animals can move, find mates from other groups and recolonize burned areas. That movement is <b>gene flow</b>, and it keeps a whole region working as one large population. Island biogeography makes the same point: bigger, connected areas hold more species for longer."
+  },
+  "hook": {
+   "prompt": "Use the reported areas. Part (c) treats the 600,000 protected hectares as the Brazilian side of the corridor (an assumption; 3.5 million minus 2.9 million also gives 0.6 million).",
+   "parts": [
+    {
+     "label": "(a) The new refuge is 45,000 hectares. How many square kilometers is that? (1 km&sup2; = 100 ha)",
+     "answer": 450,
+     "tol": 0,
+     "unit": "km²"
+    },
+    {
+     "label": "(b) What percent of the 3.5 million hectare corridor is the new refuge? Two decimals.",
+     "answer": 1.29,
+     "tol": 0.01,
+     "unit": "%"
+    },
+    {
+     "label": "(c) If about 1,000 jaguars live on 600,000 ha, how many jaguars is that per 100 km&sup2;? One decimal.",
+     "answer": 16.7,
+     "tol": 0.1,
+     "unit": "per 100 km²"
+    }
+   ],
+   "worked": "(a) 45,000 &divide; 100 = <b>450 km&sup2;</b>. (b) 45,000 &divide; 3,500,000 = 0.01286, about <b>1.29%</b>. A small piece can matter a lot when it is the missing link. (c) 600,000 ha = 6,000 km&sup2;; 1,000 &divide; 6,000 &times; 100 = <b>16.7</b> jaguars per 100 km&sup2; on average, though real jaguars are not spread evenly."
+  },
+  "hides": "Creating a refuge on paper is not the same as protecting jaguars on the ground: fires, cattle ranching conflicts and enforcement still matter. The 1,000 is an estimate from a conservation group that helped create the refuge. No density or home-range data were given, so part (c) is an average over the whole area. Coverage repeats \"larger than Belgium\"; Belgium is about 30,700 km&sup2;, and 35,000 km&sup2; is indeed larger.",
+  "evidence": "Moderate: a government designation reported by Reuters and wildlife media, with figures from Panthera and the state; the decree itself was not opened. Belgium's area (about 30,700 km&sup2;) is a commonly cited value, not from these sources.",
+  "investigate": "Find the Pantanal on a map and estimate its area. Then look up a jaguar home range in a field guide or study. About how many home ranges fit in 450 km&sup2;?",
+  "related": [
+   {
+    "href": "index.html#islandbio",
+    "label": "Island biogeography"
+   },
+   {
+    "href": "index.html#hardyweinberg",
+    "label": "Hardy-Weinberg"
+   },
+   {
+    "href": "index.html#biodiversity",
+    "label": "Biodiversity sampling: the hula hoop lab"
+   }
+  ]
+ },
+ {
   "id": "sei-whale-triples-iucn-2026",
   "week": "2026-12-13",
   "date": "2026-12-03",
