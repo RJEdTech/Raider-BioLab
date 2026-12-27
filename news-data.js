@@ -8,6 +8,59 @@
    name agencies and programs, never parties; no em dashes. */
 window.RAIDER_NEWS = [
  {
+  "id": "bhutan-malaria-free-2026",
+  "week": "2026-12-27",
+  "date": "2026-12-16",
+  "title": "WHO certifies Bhutan malaria-free, after nearly 40,000 cases a year in 1994",
+  "summary": "Bhutan has had no locally caught malaria since November 2021, and the World Health Organization has now certified it malaria-free. It took six decades of finding, treating and tracking every case.",
+  "numbers": [
+   "WHO certified Bhutan malaria-free on Dec 16, 2026 (<a href=\"https://www.nationaltribune.com.au/bhutan-certified-malaria-free-by-who/\" target=\"_blank\" rel=\"noopener\">WHO release via National Tribune, Dec 16, 2026</a>; <a href=\"https://travelhealthpro.org.uk/news/malaria-free-certification-bhutan\" target=\"_blank\" rel=\"noopener\">TravelHealthPro (UK), Dec 17, 2026</a>).",
+   "Bhutan had nearly 40,000 malaria cases at the peak in 1994 (<a href=\"https://www.nationaltribune.com.au/bhutan-certified-malaria-free-by-who/\" target=\"_blank\" rel=\"noopener\">WHO release via National Tribune, Dec 16, 2026</a>).",
+   "Cases fell by more than 95% between 2006 and 2012 (<a href=\"https://www.nationaltribune.com.au/bhutan-certified-malaria-free-by-who/\" target=\"_blank\" rel=\"noopener\">WHO release via National Tribune, Dec 16, 2026</a>).",
+   "The last locally acquired (indigenous) case was in November 2021 (<a href=\"https://www.nationaltribune.com.au/bhutan-certified-malaria-free-by-who/\" target=\"_blank\" rel=\"noopener\">WHO release via National Tribune, Dec 16, 2026</a>; <a href=\"https://travelhealthpro.org.uk/news/malaria-free-certification-bhutan\" target=\"_blank\" rel=\"noopener\">TravelHealthPro (UK), Dec 17, 2026</a>).",
+   "Certification requires no local transmission nationwide for at least three consecutive years, plus a working surveillance system (<a href=\"https://travelhealthpro.org.uk/news/malaria-free-certification-bhutan\" target=\"_blank\" rel=\"noopener\">TravelHealthPro (UK), Dec 17, 2026</a>).",
+   "Bhutan shares about 699 km of border with malaria-endemic areas of India; foreign workers are screened at entry points, treatment starts the day a case is diagnosed, and house-to-house screening starts within 24 to 48 hours (<a href=\"https://www.nationaltribune.com.au/bhutan-certified-malaria-free-by-who/\" target=\"_blank\" rel=\"noopener\">WHO release via National Tribune, Dec 16, 2026</a>).",
+   "Bhutan's National Malaria Eradication Programme began in 1964 (<a href=\"https://www.devdiscourse.com/article/health/4022507-who-certifies-bhutan-malaria-free-after-six-decades-of-effort-to-end-local-spread\" target=\"_blank\" rel=\"noopener\">Devdiscourse, Dec 17, 2026</a>). News On AIR reports that, besides Bhutan, WHO has certified 48 countries and one territory (<a href=\"https://newsonair.gov.in/who-certifies-bhutan-as-malaria-free-after-six-decades-of-sustained-commitment/\" target=\"_blank\" rel=\"noopener\">News On AIR, Dec 16, 2026</a>; not checked against WHO's list)."
+  ],
+  "concept": {
+   "title": "Breaking the cycle: mosquito, liver, blood, mosquito",
+   "html": "Malaria is caused by a single-celled parasite, <i>Plasmodium</i>, carried by female <i>Anopheles</i> mosquitoes. A bite injects parasites that multiply in the <b>liver</b>, then burst into <b>red blood cells</b>, causing fever. When another mosquito bites that person, it picks up parasites and the cycle continues. The average number of new cases each case causes is the <b>reproduction number R</b>. If R stays below 1, every generation of cases is smaller than the last and local spread dies out. Finding and treating each case within days, and screening people around it, keeps mosquitoes from picking up parasites. That pushes R far below 1."
+  },
+  "hook": {
+   "prompt": "Use the dates above, plus a labeled teaching model in (b).",
+   "parts": [
+    {
+     "label": "(a) Years from the last local case (November 2021) to certification (December 2026)? One decimal (use 61 months).",
+     "answer": 5.1,
+     "tol": 0.05,
+     "unit": "years"
+    },
+    {
+     "label": "(b) Teaching model: 100 imported cases, and each case causes 0.5 new local cases on average (R = 0.5). How many cases in the 4th generation after them? Two decimals.",
+     "answer": 6.25,
+     "tol": 0.01,
+     "unit": "cases"
+    },
+    {
+     "label": "(c) If a district had 1,800 cases in 2006 (made-up), what is the most it could have had in 2012 after a drop of more than 95%?",
+     "answer": 90,
+     "tol": 0.5,
+     "unit": "cases"
+    }
+   ],
+   "worked": "(a) 61 &divide; 12 = <b>5.1 years</b>, more than the 3 years WHO requires. (b) 100 &times; 0.5<sup>4</sup> = 100 &times; 0.0625 = <b>6.25</b>. Each generation halves, so the chain fades out. With R = 2 it would be 1,600. (c) 5% of 1,800 = <b>90</b> at most."
+  },
+  "hides": "\"Malaria-free\" means no <i>local</i> spread; travelers and workers can still arrive with malaria, and those cases must keep being caught. The decline in cases also depends on testing: fewer tests can look like fewer cases. Bhutan's border with endemic areas means the work does not stop.",
+  "evidence": "Strong: a formal WHO certification. Read through WHO's release as reposted by a news site, a UK government travel-health page and Indian news reports; WHO's own page was not opened. The total count of malaria-free countries comes from one news report and was not checked.",
+  "investigate": "Look up WHO's <a href=\"https://www.who.int/teams/global-malaria-programme/elimination/countries-and-territories-certified-malaria-free-by-who\" target=\"_blank\" rel=\"noopener\">list of countries certified malaria-free</a>. Which of Bhutan's neighbors are on it? What climate or geography might make elimination harder?",
+  "related": [
+   {
+    "href": "index.html#epidemic",
+    "label": "Epidemics and herd immunity"
+   }
+  ]
+ },
+ {
   "id": "risto-cel-sickle-cell-beacon-2026",
   "week": "2026-12-20",
   "date": "2026-12-12",
