@@ -403,15 +403,17 @@ function gameVis(sim,ctls,mets){restoreVisibility(sim);
   sim.ui.ctrls.querySelectorAll('.actions button').forEach(b=>b.hidden=true);
   if(mets)(sim.def.metrics||[]).forEach(m=>{const t=sim.ui.tiles[m.id];const w=t&&t.num.closest('.tile');if(w&&!mets.includes(m.id))w.hidden=true;});
   sim.ui.read.hidden=!!(mets&&!mets.length);}
-function gameStart(sim){const g=sim.def.game;if(!sim.ui.ctrlsHome){sim.ui.ctrlsHome=sim.ui.ctrls.parentNode;}sim.ui.gamecard.after(sim.ui.ctrls);sim.ui.ctrls.after(sim.ui.gamebtns);sim.ui.gamebtns.hidden=false;sim.ui.ctrls.classList.add('in-game');sim.game={i:0,score:0,misses:0,roundMiss:0,t0:null,elapsed:0,state:'aim',results:[]};setSpeed(sim,1);setRunning(sim,true);if(g.start)g.start(sim);gameRound(sim);}
-function gameRound(sim){const g=sim.def.game,G=sim.game;G.round=g.newRound(sim,G.i)||{};sim.gameRound=G.round;G.state='aim';G.roundMiss=0;G.last=null;
+function gameStart(sim){const g=sim.def.game;if(!sim.ui.ctrlsHome){sim.ui.ctrlsHome=sim.ui.ctrls.parentNode;}sim.ui.gamecard.after(sim.ui.ctrls);sim.ui.ctrls.after(sim.ui.gamebtns);sim.ui.gamebtns.hidden=false;sim.ui.ctrls.classList.add('in-game');sim.game={i:0,score:0,misses:0,roundMiss:0,t0:null,elapsed:0,state:'aim',results:[]};setSpeed(sim,1);setRunning(sim,true);if(g.start)g.start(sim);gameRound(sim);gameFocus(sim);}
+/* Bring the game to the top of the screen so the picture, the task and the answer control fit on a laptop without scrolling. */
+function gameFocus(sim){try{if(new URLSearchParams(location.search).get('embed'))return;const st=sim.ui.gamecard.closest('.stage');if(!st)return;requestAnimationFrame(()=>{const top=st.getBoundingClientRect().top;if(top>90||top<0)window.scrollTo(0,Math.max(0,window.scrollY+top-10));});}catch(e){}}
+function gameRound(sim){const g=sim.def.game,G=sim.game;G.round=g.newRound(sim,G.i)||{};sim.gameRound=G.round;G.state='aim';G.roundMiss=0;G.last=null;G.hintOn=false;
   gameVis(sim,G.round.controls||g.controls,G.round.metrics||g.metrics);sim.infoDirty=true;renderGame(sim);}
 function gameFire(sim){const g=sim.def.game,G=sim.game;if(!G||G.state==='flying'||G.state==='over')return;
   /* After a miss, Try again resets the scene and hands control back, so the student can adjust before the next go. */
   if(G.state==='miss'){G.state='aim';if(g.retry)g.retry(sim,G.round);renderGame(sim);return;}
   if(G.t0===null)G.t0=performance.now();G.state='flying';G.last=null;g.fire(sim,G.round);renderGame(sim);}
 function gameTick(sim){const G=sim.game;if(!G||G.state!=='flying')return;const r=sim.def.game.poll(sim,G.round);if(!r)return;G.last=r;
-  if(r.ok){G.state='hit';const pts=Math.max(1,3-G.roundMiss);G.score+=pts;G.results.push(pts);}else{G.state='miss';G.roundMiss++;G.misses++;}renderGame(sim);}
+  if(r.ok){G.state='hit';const pts=Math.max(1,3-G.roundMiss);G.score+=pts;G.results.push(pts);}else{G.state='miss';G.roundMiss++;G.misses++;G.hintOn=true;}renderGame(sim);}
 function gameNext(sim){const g=sim.def.game,G=sim.game;if(!G)return;G.i++;
   if(G.i>=g.rounds){G.state='over';G.elapsed=G.t0===null?0:(performance.now()-G.t0)/1000;sim.gameRound=null;
     const k=LAB_KEY+'-best-'+sim.def.id;let best=null;try{best=JSON.parse(store.get(k)||'null');}catch(e){}
@@ -427,9 +429,12 @@ function renderGame(sim){const g=sim.def.game,G=sim.game,c=sim.ui.gamecard;if(!G
     c.innerHTML=`<div class="gm-top"><b class="gm-t">${lvText(g.title)||'Challenge'}: done!</b>${stats}</div><p class="gm-x">You scored <b>${G.score} of ${max}</b> in ${fmtTime(G.elapsed)}. ${G.best&&!G.newBest?`Your best is ${G.best.score} in ${fmtTime(G.best.time)}.`:''}</p>${badges.length?`<p class="badges">${badges.map(b=>`<span>${b}</span>`).join('')}</p>`:''}<div class="row"><button type="button" class="btn primary" data-g="again">Play again</button><button type="button" class="btn" data-g="lab">Open the full lab</button></div>`;
     c.querySelector('[data-g=again]').onclick=()=>gameStart(sim);c.querySelector('[data-g=lab]').onclick=()=>setMode(sim,'lab',true);gameClock(sim);return;}
   const r=G.round||{},msg=G.last?`<p class="gm-msg ${G.last.ok?'ok':'no'}">${G.last.msg||(G.last.ok?'Hit!':'Missed.')}</p>`:'';
-  const intro=G.i===0&&G.state==='aim'&&g.intro?`<p class="gm-intro">${lvText(g.intro)}</p>`:'';
+  const intro=G.i===0&&g.intro&&G.state!=='hit'?`<details class="gm-how"><summary>How to play</summary><p class="gm-intro">${lvText(g.intro)}</p></details>`:'';
+  const steps=G.state==='aim'?`<ol class="gm-steps" aria-label="What to do"><li>Work it out</li><li>Set your answer</li><li>Press <b>${g.fireLabel||'Go'}</b></li></ol>`:'';
+  const hintB=G.state==='aim'&&!G.hintOn&&/gm-hint/.test(lvText(r.prompt)||'')?`<button type="button" class="btn gm-hintbtn" data-g="hint">Need a hint?</button>`:'';
   const btn=G.state==='hit'?`<button type="button" class="btn primary" data-g="next">${G.i+1<g.rounds?'Next round':'See your score'}</button>`:`<button type="button" class="btn primary" data-g="fire"${G.state==='flying'?' disabled':''}>${G.state==='miss'?'Try again':(g.fireLabel||'Go')}</button>`;
-  c.innerHTML=`<div class="gm-top"><b class="gm-t">${lvText(g.title)||'Challenge'}</b>${stats}</div>${intro}<p class="gm-x">${lvText(r.prompt)||''}</p>${msg}`;
+  c.innerHTML=`<div class="gm-top"><b class="gm-t">${lvText(g.title)||'Challenge'}</b>${stats}</div><p class="gm-x">${lvText(r.prompt)||''}</p>${hintB}${msg}${steps}${intro}`;
+  c.classList.toggle('hint-on',!!G.hintOn);{const hb=c.querySelector('[data-g=hint]');if(hb)hb.onclick=()=>{G.hintOn=true;renderGame(sim);};}
   const B=sim.ui.gamebtns;B.hidden=false;B.innerHTML=btn;
   const f=B.querySelector('[data-g=fire]');if(f)f.onclick=()=>gameFire(sim);const n=B.querySelector('[data-g=next]');if(n)n.onclick=()=>gameNext(sim);gameClock(sim);}
 

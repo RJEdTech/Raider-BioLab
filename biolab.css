@@ -300,7 +300,16 @@ dl.about-b dt{font-weight:700}dl.about-b dd{margin:2px 0 0;color:var(--muted)}
   .sim.m-guided .stage>.cap,.sim.m-game .stage>.cap{grid-row:3}
   .sim.m-guided .stage>.transport,.sim.m-game .stage>.transport{grid-row:4}
 }
-.gm-hint{display:block;margin-top:6px;font-size:14px;color:var(--muted)}
+.gm-hint{display:none;margin-top:8px;font-size:15px;color:var(--fg);background:var(--card);border-left:3px solid var(--rj);padding:6px 10px;border-radius:0 8px 8px 0}
+.gamecard.hint-on .gm-hint{display:block}
+.gm-hintbtn{margin:0 0 10px;font-size:14px;padding:4px 10px}
+.gm-steps{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;padding:0;counter-reset:gs;font-size:14px;color:var(--muted)}
+.gm-steps li{counter-increment:gs;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px}
+.gm-steps li::before{content:counter(gs);display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:var(--rj);color:#fff;font-weight:700;margin-right:6px;font-size:12px}
+.gm-how{margin:2px 0 6px;font-size:14px}.gm-how summary{cursor:pointer;color:var(--rj-ink);font-weight:600}.gm-how .gm-intro{font-size:14px;margin:6px 0 0}
+.gamecard .gm-x{font-size:17px}
+/* In a game, clear the page above the picture so the task and the answer control fit on one laptop screen. */
+.sim.m-game .sim-head .lede,.sim.m-game .sim-head .lede-lv,.sim.m-game .sim-head .rl-plan,.sim.m-game .sim-head .real-uses,.sim.m-game .stage>.scale{display:none}
 /* in a game the controls move into the stage, under the problem */
 .sim.m-game .bench{grid-template-columns:minmax(0,1fr)}
 .controls.in-game{border:0;border-top:1px solid var(--line);border-radius:0;background:var(--card2);padding:10px 18px}
