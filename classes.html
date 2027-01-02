@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raider Labs: find your class</title>
+<meta name="description" content="Every Raider Labs tool, by class and unit, in the order Regis Jesuit classes cover them.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="biolab.css?v=202612141800">
+<style>
+.fc-wrap{max-width:1100px;margin:0 auto;padding:18px 18px 60px}
+.fc-how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:6px 0 18px}
+.fc-how div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px}
+.fc-how b.n{display:inline-block;background:var(--rj);color:#fff;width:28px;height:28px;line-height:28px;text-align:center;border-radius:50%;margin-right:8px}
+.fc-find{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 12px}
+.fc-find label{display:block;font-weight:700;font-size:18px;margin-bottom:6px}
+.fc-find input{width:100%;font:inherit;font-size:20px;padding:12px 14px;border:2px solid var(--rj);border-radius:12px;background:var(--card);color:var(--fg)}
+.fc-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fc-chips a{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:6px 12px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px}
+.fc-chips a:hover{border-color:var(--rj)}
+.fc-lab{margin-top:26px;scroll-margin-top:150px}
+.fc-lab>h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;border-bottom:3px solid var(--rj);padding-bottom:6px;margin:0 0 10px}
+.fc-lab>h2 small{font-weight:500;color:var(--muted);font-size:15px}
+.fc-lab>h2 a{margin-left:auto;font-size:15px;color:var(--rj-ink)}
+details.fc-c{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 0;scroll-margin-top:150px}
+details.fc-c>summary{cursor:pointer;padding:14px 16px;font-size:19px;font-weight:700;list-style:none;display:flex;gap:12px;align-items:center}
+details.fc-c>summary::-webkit-details-marker{display:none}
+details.fc-c>summary::before{content:"+";display:inline-block;width:28px;height:28px;line-height:26px;text-align:center;border-radius:8px;background:var(--rj);color:#fff;font-weight:700;flex:0 0 auto}
+details.fc-c[open]>summary::before{content:"–"}
+details.fc-c>summary span{margin-left:auto;font-size:14px;font-weight:500;color:var(--muted);white-space:nowrap}
+.fc-body{padding:0 16px 16px}
+.fc-blurb{color:var(--muted);margin:0 0 10px}
+.fc-u{display:grid;grid-template-columns:44px 1fr;gap:0 12px;position:relative;padding-bottom:14px}
+.fc-u::before{content:"";position:absolute;left:21px;top:40px;bottom:0;width:2px;background:var(--line)}
+.fc-u:last-of-type::before{display:none}
+.fc-dot{width:44px;height:44px;border-radius:50%;background:var(--card2);border:2px solid var(--rj);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
+.fc-u h3{margin:0;font-size:17px;line-height:1.3}
+.fc-u h3 em{font-style:normal;color:var(--rj-ink);font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;display:block}
+.fc-note{color:var(--muted);font-size:14px;margin:2px 0 0}
+.fc-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.fc-tools a{border:1px solid var(--line);background:var(--card2);color:var(--fg);padding:7px 12px;border-radius:9px;text-decoration:none;font-size:15px}
+.fc-tools a:hover,.fc-tools a:focus{border-color:var(--rj);color:var(--rj-ink)}
+.fc-tools a.all{background:var(--rj);border-color:var(--rj);color:#fff;font-weight:700}
+.fc-fin{margin-top:6px;padding-top:12px;border-top:1px dashed var(--line)}
+.fc-fin b{display:block;margin-bottom:6px}
+.fc-none{padding:30px 0;font-size:18px;color:var(--muted)}
+.fc-foot{margin-top:36px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:14px}
+body.embed .rj-masthead,body.embed .fc-how,body.embed .fc-foot{display:none}
+body.embed .fc-wrap{padding-top:6px}
+@media (max-width:700px){.fc-how{grid-template-columns:1fr}details.fc-c>summary span{display:none}}
+</style>
+</head>
+<body>
+<header class="rj-masthead">
+  <div class="hl">
+    <img class="rj-mark" src="data:image/png;base64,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" alt="RJ">
+    <div>
+      <h1>Raider Labs</h1>
+      <p class="tagline">Find your class · every unit, in the order your class covers it</p>
+    </div>
+  </div>
+</header>
+<main class="fc-wrap">
+  <div class="fc-how" aria-label="How to use this page">
+    <div><b class="n">1</b><b>Find your class.</b> Type it, or pick a lab below.</div>
+    <div><b class="n">2</b><b>Open your unit.</b> Units are in the order your class covers them.</div>
+    <div><b class="n">3</b><b>Pick a tool.</b> Each one opens with a question and walks you through.</div>
+  </div>
+  <div class="fc-find">
+    <label for="q">What class are you in?</label>
+    <input id="q" type="search" placeholder="Type a class or a topic: Biology, Algebra 2, AP Physics, circles…" autocomplete="off">
+    <div class="fc-chips" id="chips"></div>
+  </div>
+  <div id="list"></div>
+  <p class="fc-none" id="none" hidden>No class or topic matches that. Try a shorter word, or clear the box to see every lab.</p>
+  <p class="fc-foot">Unit order comes from each RJ teacher’s Canvas course. Your teacher decides what your class uses. Updated <span id="upd"></span>.<br>
+  © 2026 Jason Beyer, RJ Ed Tech. <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. AP® is a trademark registered by the College Board, which is not affiliated with, and does not endorse, this site.</p>
+</main>
+<script src="classes-data.js?v=202701012100"></script>
+<script>
+(function(){
+var D=window.RAIDER_CLASSES,Q=new URLSearchParams(location.search);if(Q.get('embed'))document.body.classList.add('embed');
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+var list=document.getElementById('list'),chips=document.getElementById('chips'),h='';
+document.getElementById('upd').textContent=D.updated;
+D.labs.forEach(function(L){
+ var a=document.createElement('a');a.href='#'+L.name;a.textContent=L.name;chips.appendChild(a);
+ h+='<section class="fc-lab" id="'+L.name+'" data-lab="'+esc(L.name+' '+L.sub)+'"><h2>'+L.name+' <small>'+esc(L.sub)+'</small><a href="'+L.url+'" target="_blank" rel="noopener">Open '+L.name+' →</a></h2>';
+ if(!L.courses.length)h+='<details class="fc-c" data-s="'+esc((L.name+' '+L.sub).toLowerCase())+'"><summary>'+esc(L.sub)+'<span>'+L.tools+' tools</span></summary><div class="fc-body"><p class="fc-blurb">This lab is one path from start to finish, not split by class.</p><div class="fc-tools"><a class="all" href="'+L.url+'" target="_blank" rel="noopener">Open '+L.name+'</a></div></div></details>';
+ L.courses.forEach(function(c){
+  var n=c.units.reduce(function(s,u){return s+u.tools.length;},0),txt=[L.name,c.name,c.blurb];
+  var b='<div class="fc-body">'+(c.blurb?'<p class="fc-blurb">'+esc(c.blurb)+'</p>':'');
+  c.units.forEach(function(u,k){txt.push(u.n,u.t);u.tools.forEach(function(t){txt.push(t[1]);});
+   b+='<div class="fc-u"><div class="fc-dot" aria-hidden="true">'+(k+1)+'</div><div><h3>'+(u.n?'<em>'+esc(u.n)+'</em>':'')+esc(u.t)+'</h3>'+(u.note?'<p class="fc-note">'+esc(u.note)+'</p>':'')+'<div class="fc-tools"><a class="all" href="'+L.url+'#u-'+c.id+'-'+u.i+'" target="_blank" rel="noopener">Open this unit</a>'+u.tools.map(function(t){return '<a href="'+L.url+'#'+t[0]+'" target="_blank" rel="noopener">'+esc(t[1])+'</a>';}).join('')+'</div></div></div>';});
+  if(c.finals.length)b+='<div class="fc-fin"><b>Review for a final or the AP exam</b><div class="fc-tools">'+c.finals.map(function(f){return '<a href="'+L.url+'#f-'+c.id+'-'+f[0]+'" target="_blank" rel="noopener">'+esc(f[1])+'</a>';}).join('')+'</div></div>';
+  h+='<details class="fc-c" id="'+L.name+'-'+c.id+'" data-s="'+esc(txt.join(' ').toLowerCase())+'"><summary>'+esc(c.name)+'<span>'+c.units.length+' units · '+n+' tools</span></summary>'+b+'</div></details>';
+ });
+ h+='</section>';
+});
+list.innerHTML=h;
+var q=document.getElementById('q'),none=document.getElementById('none');
+function filter(){var v=q.value.trim().toLowerCase(),words=v.split(/\s+/).filter(Boolean),any=false;
+ list.querySelectorAll('.fc-lab').forEach(function(sec){var show=0;sec.querySelectorAll('details.fc-c').forEach(function(d){var name=d.querySelector('summary').firstChild.textContent.toLowerCase(),s=d.getAttribute('data-s');
+   var ok=!words.length||words.every(function(w){return s.indexOf(w)>=0;});d.hidden=!ok;if(ok)show++;
+   if(words.length&&ok&&name.indexOf(v)>=0&&list.querySelectorAll('details.fc-c:not([hidden])').length<4)d.open=true;});
+  sec.hidden=!show;if(show)any=true;});
+ var vis=list.querySelectorAll('details.fc-c:not([hidden])');if(words.length&&vis.length===1)vis[0].open=true;none.hidden=any;}
+q.addEventListener('input',filter);
+function fromHash(){var id=decodeURIComponent((location.hash||'').slice(1));if(!id)return;var el=document.getElementById(id);if(el){if(el.tagName==='DETAILS')el.open=true;el.scrollIntoView();}}
+window.addEventListener('hashchange',fromHash);if(Q.get('q')){q.value=Q.get('q');filter();}fromHash();
+})();
+</script>
+<!-- Anonymous page-view count (GoatCounter, rjedtech.goatcounter.com): no cookies, no personal data, no form contents.
+     Each tool (#id) counts as its own page; anything after = or @ in the address is never sent.
+     A visit through the school's Securly filter (?scrlybrkr in the address) adds ?sd = school device; nothing else about the visitor is sent. -->
+<script>
+window.goatcounter={no_onload:true};
+(function(){var last=null,tries=0;
+function route(){var h=(location.hash||'').slice(1).split(/[=@?&]/)[0].replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);return location.pathname.replace(/index\.html$/,'')+(h?'#'+h:'')+(/scrlybrkr/.test(location.search)?'?sd':'');}
+function go(){if(document.visibilityState==='hidden'){document.addEventListener('visibilitychange',go,{once:true});return;}var p=route();if(p===last)return;var g=window.goatcounter;if(!g||typeof g.count!=='function'){if(tries++<40)setTimeout(go,250);return;}last=p;try{g.count({path:p});}catch(e){}}
+window.addEventListener('hashchange',go);if(document.readyState==='complete')go();else window.addEventListener('load',go);})();
+</script>
+<script data-goatcounter="https://rjedtech.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
