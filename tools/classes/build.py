@@ -10,13 +10,18 @@ def sem_map(c):
     m = {}
     for f in c.get('finals_full', []): pass
     return m
+import os
+BOARD = {}
+_bi = OUT + '/board-data/index.js'
+if os.path.exists(_bi):
+    for x in json.loads(open(_bi).read().split('=', 1)[1].rstrip(';\n')): BOARD[x['lab']] = [c[0] for c in x['courses']]
 data = []
 for L in labs:
     cs = []
     for c in L['courses']:
         units = [dict(i=u['i'], n=strip(u['n']), t=strip(u['t']), note=strip(u['note']), tools=[[L['T'][x]['h'], strip(L['T'][x]['t'])] for x in u['ids']]) for u in c['units'] if u['ids']]
         cs.append(dict(id=c['id'], name=strip(c['name']), blurb=strip(c['blurb']), units=units, finals=[[f['k'], strip(f['t'])] for f in c['finals']]))
-    data.append(dict(name=L['name'], url=L['url'], sub=SUB[L['name']], tools=L['tools'], courses=cs))
+    data.append(dict(name=L['name'], url=L['url'], sub=SUB[L['name']], tools=L['tools'], courses=cs, board=BOARD.get(L['name'], [])))
 today = datetime.date(2027, 1, 1).strftime('%B %-d, %Y')
 pub = [d for d in data if d['name'] != 'CivicsLab']   # Jason's rule: CivicsLab is not linked from the other lab sites
 open(OUT + '/classes-data.js', 'w').write('/* Made by tools/classes/build.py from each lab\'s courses.js. Do not edit by hand: rerun the build. */\nwindow.RAIDER_CLASSES=' + json.dumps(dict(updated=today, labs=pub), ensure_ascii=False, separators=(',', ':')) + ';\n')
@@ -95,7 +100,7 @@ body.embed .fc-wrap{{padding-top:6px}}
   <p class="fc-foot">Unit order comes from each RJ teacher’s Canvas course. Your teacher decides what your class uses. Updated <span id="upd"></span>.<br>
   © 2026 Jason Beyer, RJ Ed Tech. <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. AP® is a trademark registered by the College Board, which is not affiliated with, and does not endorse, this site.</p>
 </main>
-<script src="classes-data.js?v={datetime.datetime(2027,1,1,21,0).strftime('%Y%m%d%H%M')}"></script>
+<script src="classes-data.js?v={datetime.datetime(2027,1,1,23,30).strftime('%Y%m%d%H%M')}"></script>
 <script>
 (function(){{
 var D=window.RAIDER_CLASSES,Q=new URLSearchParams(location.search);if(Q.get('embed'))document.body.classList.add('embed');
@@ -111,6 +116,7 @@ D.labs.forEach(function(L){{
   var b='<div class="fc-body">'+(c.blurb?'<p class="fc-blurb">'+esc(c.blurb)+'</p>':'');
   c.units.forEach(function(u,k){{txt.push(u.n,u.t);u.tools.forEach(function(t){{txt.push(t[1]);}});
    b+='<div class="fc-u"><div class="fc-dot" aria-hidden="true">'+(k+1)+'</div><div><h3>'+(u.n?'<em>'+esc(u.n)+'</em>':'')+esc(u.t)+'</h3>'+(u.note?'<p class="fc-note">'+esc(u.note)+'</p>':'')+'<div class="fc-tools"><a class="all" href="'+L.url+'#u-'+c.id+'-'+u.i+'" target="_blank" rel="noopener">Open this unit</a>'+u.tools.map(function(t){{return '<a href="'+L.url+'#'+t[0]+'" target="_blank" rel="noopener">'+esc(t[1])+'</a>';}}).join('')+'</div></div></div>';}});
+  if(L.board&&L.board.indexOf(c.id)>=0)b+='<div class="fc-fin"><b>Play it as a game</b><div class="fc-tools"><a class="all" href="board.html#c='+L.name+'.'+c.id+'" target="_blank" rel="noopener">Review board: play for points</a></div></div>';
   if(c.finals.length)b+='<div class="fc-fin"><b>Review for a final or the AP exam</b><div class="fc-tools">'+c.finals.map(function(f){{return '<a href="'+L.url+'#f-'+c.id+'-'+f[0]+'" target="_blank" rel="noopener">'+esc(f[1])+'</a>';}}).join('')+'</div></div>';
   h+='<details class="fc-c" id="'+L.name+'-'+c.id+'" data-s="'+esc(txt.join(' ').toLowerCase())+'"><summary>'+esc(c.name)+'<span>'+c.units.length+' units · '+n+' tools</span></summary>'+b+'</div></details>';
  }});
